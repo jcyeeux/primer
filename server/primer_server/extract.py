@@ -45,11 +45,13 @@ def extract(name: str, data: bytes) -> Material:
         return _pdf(name, data)
     if lower.endswith(".ipynb"):
         return _notebook(name, data)
+    if lower.endswith(".py"):
+        return _python(name, data.decode("utf-8", errors="replace"))
     if lower.endswith((".md", ".markdown", ".txt")):
         return _text(name, data.decode("utf-8", errors="replace"))
     if lower.endswith((".pptx", ".ppt", ".key")):
         raise ExtractError(f"{name}: export the slides as PDF first. Slide files arrive in a later version.")
-    raise ExtractError(f"{name}: this file type isn't supported yet. Use PDF, .md, .txt or .ipynb.")
+    raise ExtractError(f"{name}: this file type isn't supported yet. Use PDF, .md, .txt, .ipynb or .py.")
 
 
 def _pdf(name: str, data: bytes) -> Material:
@@ -88,6 +90,39 @@ def _notebook(name: str, data: bytes) -> Material:
             m.has_code = True
             text = f"```python\n{text}\n```"
         m.chunks.append(Chunk(f"{name} cell {i}", text))
+    return m
+
+
+PY_BLOCK = 60
+
+
+def _python(name: str, source: str) -> Material:
+    """Splits a script at "# %%" cells if it has them, otherwise at top-level
+    functions and classes, keeping line numbers for each part."""
+    m = Material(name, "py", has_code=True)
+    lines = source.splitlines()
+    if not any(l.strip() for l in lines):
+        return m
+    if any(l.startswith("# %%") for l in lines):
+        starts = [i for i, l in enumerate(lines) if l.startswith("# %%")]
+    else:
+        starts = [i for i, l in enumerate(lines) if re.match(r"(def|class|async def) ", l)]
+    starts = sorted({0, *starts})
+    # Keep parts a readable size: split long ones, merge tiny neighbours.
+    bounds = []
+    for a, b in zip(starts, starts[1:] + [len(lines)]):
+        for x in range(a, b, PY_BLOCK):
+            bounds.append([x, min(x + PY_BLOCK, b)])
+    merged: list[list[int]] = []
+    for a, b in bounds:
+        if merged and (b - merged[-1][0]) <= PY_BLOCK // 2:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    for a, b in merged:
+        part = "\n".join(lines[a:b]).strip("\n")
+        if part.strip():
+            m.chunks.append(Chunk(f"{name} lines {a + 1}-{b}", f"```python\n{part}\n```"))
     return m
 
 

@@ -123,3 +123,16 @@ def test_continuing_a_course_reuses_known_concepts():
     assert outline["knownConcepts"] == ["list", "print()"]
     draft_prompt = pipeline._draft_prompt(outline, outline["lessons"][1], ["core", "python"])
     assert "list, print()" in draft_prompt
+
+
+def test_extract_python_scripts():
+    cells = b"# %% Load\nitems = [1, 2]\n\n# %% Show\nprint(items)\n"
+    m = extract.extract("practice.py", cells)
+    assert m.has_code and m.kind == "py"
+    assert m.chunks[0].ref.startswith("practice.py lines 1-")
+    assert "```python" in m.chunks[0].text and "print(items)" in extract.render([m])
+
+    long = "\n".join(f"def f{i}():\n" + "\n".join(f"    x = {j}" for j in range(40)) for i in range(3)).encode()
+    m = extract.extract("funcs.py", long)
+    assert len(m.chunks) == 3
+    assert m.chunks[1].ref == "funcs.py lines 42-82"

@@ -94,11 +94,11 @@ export function Import() {
       <label className="dropzone pressable" data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <UploadIcon width={28} height={28} />
         <strong>Drop files or tap to choose</strong>
-        <small className="muted">PDF, .md, .txt, .ipynb or a .json lesson file</small>
+        <small className="muted">PDF, .py, .ipynb, .md, .txt or a .json lesson file</small>
         <input
           type="file"
           multiple
-          accept=".json,.pdf,.md,.markdown,.txt,.ipynb"
+          accept=".json,.pdf,.md,.markdown,.txt,.ipynb,.py"
           onChange={(e) => {
             const list = Array.from(e.target.files ?? []);
             e.target.value = '';

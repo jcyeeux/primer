@@ -6,7 +6,7 @@ never reaches the browser.
 
 ## Pipeline
 
-1. **Extract**: text and code from PDF, .md, .txt and .ipynb, keeping a page/section/cell ref per chunk. Pages without a text layer are listed as skipped.
+1. **Extract**: text and code from PDF, .py, .ipynb, .md and .txt, keeping a page/section/cell/line ref per chunk. Python scripts split at `# %%` cells, else at top-level functions and classes. Pages without a text layer are listed as skipped.
 2. **Outline**: lessons, concepts, prerequisites, a mini project, suggested modules, and any conflicts or outdated content found in the materials. You approve or edit it in the app.
 3. **Draft**: one lesson at a time, as structured JSON.
 4. **Verify**: each module checks its own exercises. Python runs every example, answer key and hidden test (the same harness the app uses). Failures go back to the model with the real error, up to 2 repairs, then the exercise is dropped and logged.
