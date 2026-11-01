@@ -6,6 +6,8 @@ import { CodeBlock, CodeEditor, OutputPanel, useRunState } from '../../ui/Code';
 import { OptionList, shuffledIndices } from '../../ui/Choices';
 import { python } from '../../runner/python';
 import { explainError } from '../../runner/explain';
+import { SidePanel } from '../../ui/SidePanel';
+import { PythonPlayground } from './Playground';
 
 export function useRunnerStatus() {
   return useSyncExternalStore(python.subscribe, python.getStatus);
@@ -74,8 +76,9 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
   }
 
   return (
+    <SidePanel title="Your code">
     <div className="code-exercise">
-      <CodeEditor value={code} onChange={onChange} readOnly={locked} />
+      <CodeEditor value={code} onChange={onChange} readOnly={locked} minLines={8} />
       <div className="run-row">
         <RunnerBadge status={status} />
         {run.running ? (
@@ -88,6 +91,7 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
       </div>
       <OutputPanel {...run} />
     </div>
+    </SidePanel>
   );
 }
 
@@ -280,6 +284,7 @@ export const pythonModule: ExerciseModule = {
   version: 1,
   description: 'Runnable code exercises',
   types: { 'tap-fill': tapFill, reorder, predict, 'fix-bug': fixBug, write } as Record<string, ExerciseType>,
+  Playground: PythonPlayground,
   guidance: `Order exercises from recognition to production within a lesson: tap-fill, reorder, predict, then fix-bug and write.
 Grade code with hidden tests (expected stdout and/or assert expressions), never by matching text.
 Every predict answer key is produced by running the code. Fix-bug starter code must fail its tests; the solution must pass.

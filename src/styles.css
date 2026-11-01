@@ -2052,3 +2052,144 @@ button:disabled {
 .outline-edit > li > .chip {
   justify-self: start;
 }
+
+/* ---------- Lesson + code drawer ----------
+   Phones: code sits inline (exercises) or in an accordion ("Try it").
+   Wide screens: code docks in a right-hand drawer and the lesson shifts left.
+   Only transform moves; the drawer opens in 300ms and closes faster, in 200ms. */
+
+.drawer {
+  display: none;
+}
+
+.try-toggle .chevron {
+  transition: transform 200ms var(--ease-out);
+}
+.try-toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+.try-panel {
+  width: 100%;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 220ms var(--ease-out);
+}
+@starting-style {
+  .try-panel {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (min-width: 1080px) {
+  .player-shell {
+    --drawer-w: clamp(400px, calc(100vw - 720px), 600px);
+  }
+  /* The lesson column is the viewport's height so the feedback sheet stays anchored
+     to it while it's shifted. */
+  .player {
+    height: 100dvh;
+    min-height: 0;
+    transition: transform 200ms var(--ease-out);
+  }
+  .player-shell[data-drawer='open'] .player {
+    transform: translateX(calc(var(--drawer-w) / -2 - 8px));
+    transition: transform 300ms var(--ease-drawer);
+  }
+  .player .screen {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .player-bar,
+  .player-foot {
+    position: static;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    width: var(--drawer-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    box-shadow: -12px 0 40px rgb(28 27 25 / 0.06);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 200ms var(--ease-out),
+      visibility 0s linear 200ms;
+  }
+  .player-shell[data-drawer='open'] .drawer {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 300ms var(--ease-drawer),
+      visibility 0s;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 12px 8px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-head h2 {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .drawer-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .drawer .editor-surface {
+    max-height: 60dvh;
+  }
+  /* The try-panel animates on phones; in the drawer, the drawer's own slide is enough. */
+  .drawer .try-panel {
+    transition: none;
+  }
+  .try-toggle .chevron {
+    display: none;
+  }
+}
+
+@media (min-width: 1080px) and (prefers-reduced-motion: reduce) {
+  .player,
+  .player-shell[data-drawer='open'] .player,
+  .drawer,
+  .player-shell[data-drawer='open'] .drawer {
+    transition: none;
+  }
+}
+
+.file-btn {
+  position: relative;
+  overflow: hidden;
+}
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.restore {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+/* The feedback sheet covers the footer; keep its buttons from peeking past the sheet's corners. */
+.player-foot[data-has-result='true'] {
+  visibility: hidden;
+}

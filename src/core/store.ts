@@ -223,6 +223,63 @@ export const useStore = create<State>()(
   ),
 );
 
+/* ---------- Backups ----------
+   A file you keep, move between devices, or restore after clearing the browser.
+   The generator's address and token stay out of it. */
+
+const BACKUP_FORMAT = 'primer-backup';
+const BACKUP_VERSION = 1;
+const PROGRESS_KEYS = ['xp', 'xpByDay', 'studyDays', 'runs', 'completed', 'concepts', 'flags', 'savedCode', 'importedCourses', 'disabledModules', 'dailyGoal', 'activeCourseId'] as const;
+
+export interface BackupSummary {
+  savedAt: string;
+  xp: number;
+  lessons: number;
+  courses: number;
+}
+
+export function exportBackup(): string {
+  const s = useStore.getState();
+  const data = Object.fromEntries(PROGRESS_KEYS.map((k) => [k, s[k]]));
+  return JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, savedAt: new Date().toISOString(), data });
+}
+
+export function readBackup(text: string): { data: Record<string, unknown>; summary: BackupSummary } {
+  let parsed: { format?: string; version?: number; savedAt?: string; data?: Record<string, unknown> };
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("This isn't a Primer backup file.");
+  }
+  if (parsed?.format !== BACKUP_FORMAT || !parsed.data || typeof parsed.data !== 'object') throw new Error("This isn't a Primer backup file.");
+  if ((parsed.version ?? 0) > BACKUP_VERSION) throw new Error('This backup is from a newer version of Primer. Update the app first.');
+  const d = parsed.data;
+  if (typeof d.xp !== 'number' || typeof d.completed !== 'object' || typeof d.concepts !== 'object') throw new Error('This backup is damaged.');
+  return {
+    data: Object.fromEntries(PROGRESS_KEYS.filter((k) => k in d).map((k) => [k, d[k]])),
+    summary: {
+      savedAt: parsed.savedAt ?? '',
+      xp: d.xp as number,
+      lessons: Object.keys(d.completed as object).length,
+      courses: Array.isArray(d.importedCourses) ? d.importedCourses.length : 0,
+    },
+  };
+}
+
+export function restoreBackup(data: Record<string, unknown>) {
+  useStore.setState({ ...empty, ...data });
+}
+
+/** Asks the browser not to clear this app's storage when space runs low. */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (!navigator.storage?.persist) return false;
+    return (await navigator.storage.persisted()) || (await navigator.storage.persist());
+  } catch {
+    return false;
+  }
+}
+
 export const useHydrated = () => {
   return useStore.persist.hasHydrated();
 };

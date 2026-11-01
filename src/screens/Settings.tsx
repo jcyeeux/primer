@@ -3,6 +3,7 @@ import { locate, useCourses } from '../core/content';
 import { getModule } from '../core/registry';
 import { HoldButton } from '../ui/HoldButton';
 import { GeneratorSettings } from './GeneratorSettings';
+import { Backup } from './Backup';
 
 const GOALS: (number | null)[] = [null, 20, 50, 100];
 
@@ -79,9 +80,10 @@ export function Settings() {
         )}
       </section>
 
+      <Backup />
+
       <section className="card">
-        <h2 className="card-title">Your data</h2>
-        <p className="muted small">This device stores your progress.</p>
+        <h2 className="card-title">Reset</h2>
         <HoldButton onConfirm={s.resetProgress}>Hold to reset progress</HoldButton>
       </section>
     </div>

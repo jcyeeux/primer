@@ -1,22 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useStore, type Ref } from '../core/store';
 import { locate, locateLesson, useCourses } from '../core/content';
-import { getExerciseType } from '../core/registry';
+import { getExerciseType, getModule } from '../core/registry';
 import type { GradeResult } from '../core/module';
 import type { ConceptScreen, ExerciseScreen } from '../core/types';
 import { Rich, inline } from '../ui/Rich';
 import { CodeBlock } from '../ui/Code';
 import { OutputPanel } from '../ui/Code';
 import { BulbIcon, CloseIcon, FlagIcon, CheckIcon, CodeIcon } from '../ui/Icons';
+import { SidePanel, SidePanelContext } from '../ui/SidePanel';
+import { useMedia, WIDE } from '../ui/useMedia';
 import { go } from '../ui/router';
 import { FlagSheet } from './FlagSheet';
-import { openInPlayground } from './Playground';
 import { LessonDone } from './LessonDone';
 
 export function Player({ runId }: { runId: string }) {
   const courses = useCourses();
   const run = useStore((s) => s.runs[runId]);
   const advance = useStore((s) => s.advance);
+  const wide = useMedia(WIDE);
+  const [drawer, setDrawer] = useState<HTMLElement | null>(null);
+  const [occupants, setOccupants] = useState(0);
+  const occupy = useCallback(() => {
+    setOccupants((n) => n + 1);
+    return () => setOccupants((n) => n - 1);
+  }, []);
+  const slot = useMemo(() => ({ target: drawer, wide, occupy }), [drawer, wide, occupy]);
 
   if (!run) {
     return (
@@ -32,8 +41,12 @@ export function Player({ runId }: { runId: string }) {
   const found = locate(courses, current);
   const title = run.kind === 'lesson' ? locateLesson(courses, run.id)?.lesson.title : run.kind === 'review' ? 'Review' : 'Warm-up';
   const exit = () => go(run.kind === 'lesson' ? 'path' : 'home');
+  // A module that offers a sandbox powers "Try it" on concept examples.
+  const playground = found?.course.modules.map((m) => getModule(m)?.Playground).find(Boolean);
 
   return (
+    <SidePanelContext.Provider value={slot}>
+    <div className="player-shell" data-drawer={wide && occupants > 0 ? 'open' : 'closed'}>
     <div className="player">
       <header className="player-bar">
         <button className="icon-btn pressable" onClick={exit} aria-label="Close and save progress">
@@ -46,7 +59,7 @@ export function Player({ runId }: { runId: string }) {
       </header>
       {found?.screen ? (
         found.screen.type === 'concept' ? (
-          <ConceptView key={`${run.index}`} screen={found.screen} pythonCourse={found.course.modules.includes('python')} onNext={() => advance(run.id)} />
+          <ConceptView key={`${run.index}`} screen={found.screen} playground={playground} onNext={() => advance(run.id)} />
         ) : (
           <ExerciseView key={`${run.index}`} runId={run.id} itemRef={current} screen={found.screen} requeued={run.requeued.includes(current) && run.queue.indexOf(current) < run.index} />
         )
@@ -57,6 +70,9 @@ export function Player({ runId }: { runId: string }) {
         </div>
       )}
     </div>
+    <aside className="drawer" ref={setDrawer} aria-label="Code" />
+    </div>
+    </SidePanelContext.Provider>
   );
 }
 
@@ -77,8 +93,9 @@ function useEnter(action: (() => void) | null) {
   }, []);
 }
 
-function ConceptView({ screen, onNext, pythonCourse }: { screen: ConceptScreen; onNext: () => void; pythonCourse: boolean }) {
+function ConceptView({ screen, onNext, playground: Playground }: { screen: ConceptScreen; onNext: () => void; playground?: ComponentType<{ initialCode: string }> }) {
   useEnter(onNext);
+  const [trying, setTrying] = useState(false);
   return (
     <>
       <main className="screen" aria-live="polite">
@@ -88,10 +105,20 @@ function ConceptView({ screen, onNext, pythonCourse }: { screen: ConceptScreen; 
         {screen.code && (
           <div className="concept-code">
             <CodeBlock code={screen.code} />
-            {pythonCourse && (
-              <button className="btn ghost small pressable" onClick={() => openInPlayground(screen.code!)}>
+            {Playground && (
+              <button className="btn ghost small pressable try-toggle" aria-expanded={trying} onClick={() => setTrying((t) => !t)}>
                 <CodeIcon width={16} height={16} /> Try it
+                <svg className="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
+            )}
+            {Playground && trying && (
+              <SidePanel title="Playground" onClose={() => setTrying(false)}>
+                <div className="try-panel">
+                  <Playground initialCode={screen.code} />
+                </div>
+              </SidePanel>
             )}
           </div>
         )}

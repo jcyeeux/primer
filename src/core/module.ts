@@ -52,4 +52,6 @@ export interface ExerciseModule {
   description: string;
   types: Record<string, ExerciseType>;
   guidance: string;
+  /** Optional free-form sandbox, opened from examples on concept screens ("Try it"). */
+  Playground?: ComponentType<{ initialCode: string }>;
 }

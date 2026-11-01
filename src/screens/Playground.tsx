@@ -1,9 +1,4 @@
-import { useEffect, useState } from 'react';
-import { CodeEditor, OutputPanel, useRunState } from '../ui/Code';
-import { python } from '../runner/python';
-import { explainError } from '../runner/explain';
-import { PlayIcon, RunnerBadge, useRunnerStatus } from '../modules/python';
-import { go } from '../ui/router';
+import { PythonPlayground } from '../modules/python/Playground';
 
 const KEY = 'primer-playground';
 const DEFAULT = 'name = "JC"\nfor i in range(3):\n    print(f"Hello {name}, round {i + 1}")\n';
@@ -16,59 +11,25 @@ const readSaved = () => {
   }
 };
 
-export function openInPlayground(code: string) {
-  try {
-    localStorage.setItem(KEY, code);
-  } catch {
-    /* storage can be unavailable in private mode */
-  }
-  go('playground');
-}
+let timer: number | undefined;
+const save = (code: string) => {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, code);
+    } catch {
+      /* storage can be unavailable in private mode */
+    }
+  }, 300);
+};
 
 export function Playground() {
-  const [code, setCode] = useState(() => readSaved() ?? DEFAULT);
-  const [run, setRun] = useRunState();
-  const status = useRunnerStatus();
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(KEY, code);
-      } catch {
-        /* ignore */
-      }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [code]);
-
-  async function onRun() {
-    setRun({ running: true });
-    const r = await python.run(code);
-    if (!r) return setRun({ running: false, error: { plain: "Python didn't load. Reconnect and reload once; then it works offline.", raw: 'Runner unavailable' } });
-    setRun({ running: false, output: r.stdout, truncated: r.truncated, error: r.error ? { plain: explainError(r.error), raw: `${r.error.type}: ${r.error.message}` } : undefined });
-  }
-
   return (
     <div className="page">
       <header className="page-head">
         <h1>Playground</h1>
       </header>
-      <CodeEditor value={code} onChange={setCode} minLines={8} label="Playground code" />
-      <div className="run-row">
-        <RunnerBadge status={status} />
-        <div className="row gap-s">
-          <button className="btn ghost small pressable" onClick={() => setCode('')}>Clear</button>
-          {run.running ? (
-            <button className="btn secondary small pressable" onClick={() => python.stop()}>Stop</button>
-          ) : (
-            <button className="btn primary small pressable" onClick={onRun} disabled={status === 'unavailable'}>
-              <PlayIcon /> Run
-            </button>
-          )}
-        </div>
-      </div>
-      <OutputPanel {...run} />
-      <button className="btn ghost small pressable back-link" onClick={() => history.back()}>Back</button>
+      <PythonPlayground initialCode={readSaved() ?? DEFAULT} minLines={10} onChange={save} />
     </div>
   );
 }

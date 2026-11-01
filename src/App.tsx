@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useStore } from './core/store';
+import { requestPersistentStorage, useStore } from './core/store';
 import { useRoute, href } from './ui/router';
 import { Home } from './screens/Home';
 import { Path } from './screens/Path';
@@ -27,6 +27,9 @@ export function App() {
   const [page, a, b] = route;
 
   useEffect(() => useStore.persist.onFinishHydration(() => setHydrated(true)), []);
+  useEffect(() => {
+    requestPersistentStorage();
+  }, []);
 
   // Load Python quietly in the background so the first Run is quick (and cached for offline).
   useEffect(() => {
