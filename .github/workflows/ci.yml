@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  release:
+    types: [published, edited]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Attribution scan (files)
+        run: node scripts/attribution-scan.mjs --files
+      - name: Attribution scan (recent commits)
+        run: node scripts/attribution-scan.mjs --commits "-n 20"
+      - name: Attribution scan (PR title and body, release notes)
+        if: github.event_name == 'pull_request' || github.event_name == 'release'
+        env:
+          TEXT: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          RELEASE: ${{ github.event.release.name }} ${{ github.event.release.body }}
+        run: printf '%s\n%s\n%s\n' "$TEXT" "$BODY" "$RELEASE" | node scripts/attribution-scan.mjs --text
+      - run: npm test
+      - name: Verify lesson content (runs every answer key)
+        run: npm run verify
+      - run: npm run build

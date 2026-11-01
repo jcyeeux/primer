@@ -1,0 +1,1231 @@
+{
+ "id": "genai-course",
+ "title": "Generative & Agentic AI",
+ "subject": "AI and Python",
+ "description": "A built-in sample course. Python from zero, then how LLMs and agents work.",
+ "modules": [
+  "core",
+  "python"
+ ],
+ "concepts": [
+  {
+   "id": "c-program",
+   "name": "Program",
+   "definition": "A list of instructions a computer follows, top to bottom.",
+   "firstTaughtIn": "s1-l1"
+  },
+  {
+   "id": "c-print",
+   "name": "print()",
+   "definition": "A built-in function that shows a value on screen.",
+   "firstTaughtIn": "s1-l1"
+  },
+  {
+   "id": "c-string",
+   "name": "String",
+   "definition": "A piece of text, written inside quote marks.",
+   "firstTaughtIn": "s1-l1"
+  },
+  {
+   "id": "c-variable",
+   "name": "Variable",
+   "definition": "A name that holds a value so you can use it later. Created with =.",
+   "firstTaughtIn": "s1-l2"
+  },
+  {
+   "id": "c-number",
+   "name": "Integer",
+   "definition": "A whole number, written without quotes. Python can do maths with it.",
+   "firstTaughtIn": "s1-l2"
+  },
+  {
+   "id": "c-fstring",
+   "name": "f-string",
+   "definition": "Text with an f before the quote, where {name} drops in a variable's value.",
+   "firstTaughtIn": "s1-l2"
+  },
+  {
+   "id": "c-list",
+   "name": "List",
+   "definition": "Several values kept in order inside square brackets.",
+   "firstTaughtIn": "s1-l3"
+  },
+  {
+   "id": "c-index",
+   "name": "Index",
+   "definition": "An item's position in a list, counted from 0.",
+   "firstTaughtIn": "s1-l3"
+  },
+  {
+   "id": "c-append",
+   "name": "Method",
+   "definition": "An action that belongs to a value, used with a dot, like list.append().",
+   "firstTaughtIn": "s1-l3"
+  },
+  {
+   "id": "c-for",
+   "name": "for loop",
+   "definition": "Runs the same lines once for each item in a list.",
+   "firstTaughtIn": "s1-l4"
+  },
+  {
+   "id": "c-indent",
+   "name": "Indentation",
+   "definition": "Spaces at the start of a line that show which block it belongs to.",
+   "firstTaughtIn": "s1-l4"
+  },
+  {
+   "id": "c-template",
+   "name": "Prompt template",
+   "definition": "Fixed instructions with blanks that get filled in with different details.",
+   "firstTaughtIn": "s1-p"
+  },
+  {
+   "id": "c-llm",
+   "name": "Large language model (LLM)",
+   "definition": "A program trained on lots of text to predict what text comes next.",
+   "firstTaughtIn": "s2-l1"
+  },
+  {
+   "id": "c-token",
+   "name": "Token",
+   "definition": "A chunk of text a model reads: a word, part of a word or punctuation.",
+   "firstTaughtIn": "s2-l1"
+  },
+  {
+   "id": "c-context",
+   "name": "Context window",
+   "definition": "The most text, in tokens, a model can take in at once.",
+   "firstTaughtIn": "s2-l1"
+  },
+  {
+   "id": "c-prompt",
+   "name": "Prompt",
+   "definition": "Everything you send a model: instructions, examples and material.",
+   "firstTaughtIn": "s2-l1"
+  },
+  {
+   "id": "c-agent",
+   "name": "AI agent",
+   "definition": "An LLM that takes actions toward a goal, repeating until it's done.",
+   "firstTaughtIn": "s2-l2"
+  },
+  {
+   "id": "c-tool",
+   "name": "Tool",
+   "definition": "A function an agent can ask your program to run, like a search.",
+   "firstTaughtIn": "s2-l2"
+  },
+  {
+   "id": "c-agent-loop",
+   "name": "Agent loop",
+   "definition": "Plan, act, observe, then decide whether to stop or go again.",
+   "firstTaughtIn": "s2-l2"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "s1",
+   "title": "Session 1 · Python first steps",
+   "summary": "Print, variables, lists and loops, ending in a prompt builder.",
+   "sourceFiles": [
+    "Built-in sample"
+   ],
+   "version": 1,
+   "lessons": [
+    {
+     "id": "s1-l1",
+     "title": "Talk to Python",
+     "summary": "Your first program: printing text.",
+     "conceptIds": [
+      "c-program",
+      "c-print",
+      "c-string"
+     ],
+     "screens": [
+      {
+       "id": "s1-l1-1",
+       "type": "concept",
+       "conceptId": "c-program",
+       "title": "Code is a list of instructions",
+       "body": "A **program** is a list of instructions a computer follows, top to bottom, one line at a time.\n\n**Python** is a programming language: a way of writing those instructions that both you and the computer can read. This is a complete, one-line program:",
+       "code": "print(\"Hello, JC\")"
+      },
+      {
+       "id": "s1-l1-2",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "choice",
+       "conceptId": "c-program",
+       "difficulty": 1,
+       "prompt": "How does Python work through a program?",
+       "hint": "Think about reading a recipe.",
+       "explanation": "Python starts at the first line and works down, one line at a time. Order matters.",
+       "data": {
+        "options": [
+         {
+          "text": "Top to bottom, one line at a time",
+          "why": "Right. Each line runs after the one above it finishes."
+         },
+         {
+          "text": "Shortest line first",
+          "why": "Line length doesn't matter. Python follows the order you wrote."
+         },
+         {
+          "text": "All lines at the same moment",
+          "why": "Lines run one after another, so later lines can use what earlier lines did."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l1-3",
+       "type": "concept",
+       "conceptId": "c-print",
+       "title": "print() shows things on screen",
+       "body": "`print()` is a **function**: a named action you can use. Put what you want to show inside the brackets, and Python displays it.\n\nThe text appears without the quote marks. The quotes only tell Python where the text starts and stops.",
+       "code": "print(\"Hi!\")\nprint(\"Ready to learn\")"
+      },
+      {
+       "id": "s1-l1-4",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-print",
+       "difficulty": 1,
+       "prompt": "What will this print?",
+       "hint": "The quotes mark where text starts and stops.",
+       "explanation": "print() shows the text itself. The quotes and the word print aren't part of the output.",
+       "data": {
+        "code": "print(\"Good morning\")",
+        "options": [
+         {
+          "text": "Good morning",
+          "why": "Right. Only the text inside the quotes appears."
+         },
+         {
+          "text": "\"Good morning\"",
+          "why": "The quotes tell Python where the text is. They aren't printed."
+         },
+         {
+          "text": "print(\"Good morning\")",
+          "why": "That's the instruction. Running it shows only the text."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l1-5",
+       "type": "concept",
+       "conceptId": "c-string",
+       "title": "Text in quotes is a string",
+       "body": "A **string** is a piece of text. You make one by wrapping text in quotes: `\"like this\"` or `'like this'`. Both work the same.\n\nWithout quotes, Python thinks the word is the name of something and gets confused.",
+       "code": "print(\"double quotes\")\nprint('single quotes')"
+      },
+      {
+       "id": "s1-l1-6",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "tap-fill",
+       "conceptId": "c-string",
+       "difficulty": 1,
+       "prompt": "Fill the gap so this prints Hi there.",
+       "hint": "Text always needs quote marks around it.",
+       "explanation": "A string needs quotes on both sides, so Python knows it's text and not a name.",
+       "data": {
+        "code": "print(___)",
+        "tokens": [
+         "\"Hi there\"",
+         "Hi there",
+         "(Hi there)"
+        ],
+        "answer": [
+         "\"Hi there\""
+        ]
+       }
+      },
+      {
+       "id": "s1-l1-7",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "fix-bug",
+       "conceptId": "c-string",
+       "difficulty": 2,
+       "prompt": "This should print Hello, but it stops with an error. Fix it, then press Check.",
+       "hint": "Run it first and read the error. What's missing around Hello?",
+       "explanation": "Without quotes, Python reads Hello as a name it doesn't know (a NameError). Quotes turn it into text.",
+       "data": {
+        "starter": "print(Hello)",
+        "solution": "print(\"Hello\")",
+        "tests": {
+         "stdout": "Hello"
+        }
+       }
+      },
+      {
+       "id": "s1-l1-8",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-print",
+       "difficulty": 2,
+       "prompt": "Write a program that prints two lines:\n\n`I'm learning Python`\n`One line at a time`",
+       "hint": "Use print() twice, one for each line. Put each piece of text in double quotes.",
+       "explanation": "Each print() puts its text on a new line. Double quotes let you use the apostrophe in I'm.",
+       "data": {
+        "starter": "",
+        "solution": "print(\"I'm learning Python\")\nprint(\"One line at a time\")",
+        "tests": {
+         "stdout": "I'm learning Python\nOne line at a time"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "s1-l2",
+     "title": "Remember things with variables",
+     "summary": "Store values, do maths, and mix text with f-strings.",
+     "conceptIds": [
+      "c-variable",
+      "c-number",
+      "c-fstring"
+     ],
+     "screens": [
+      {
+       "id": "s1-l2-1",
+       "type": "concept",
+       "conceptId": "c-variable",
+       "title": "A variable is a labelled box",
+       "body": "A **variable** is a name that holds a value, so you can use it later. You create one with `=`.\n\nHere `=` doesn't mean \"equals\" like in maths. It means: store the value on the right under the name on the left.",
+       "code": "name = \"JC\"\nprint(name)",
+       "caveat": "The box picture is close but not exact: a variable is really a label pointing at a value. That difference only matters later, with lists."
+      },
+      {
+       "id": "s1-l2-2",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "choice",
+       "conceptId": "c-variable",
+       "difficulty": 1,
+       "prompt": "After `course = \"AI\"` runs, what does `course` hold?",
+       "hint": "Read = as \"store the right side under the left name\".",
+       "explanation": "= stores the value on the right (the text AI) under the name on the left (course).",
+       "data": {
+        "options": [
+         {
+          "text": "The text AI",
+          "why": "Right. The value on the right is stored under the name on the left."
+         },
+         {
+          "text": "The word course",
+          "why": "course is the name of the box, not what's inside it."
+         },
+         {
+          "text": "Nothing, until you print it",
+          "why": "The value is stored the moment the line runs. print() only shows it."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l2-3",
+       "type": "concept",
+       "conceptId": "c-number",
+       "title": "Numbers don't need quotes",
+       "body": "Values come in different **types**. Text is a string. Whole numbers are **integers**, written without quotes.\n\nNumbers can do maths with `+ - * /`. A string can't, even if it looks like a number.",
+       "code": "lessons = 4\nprint(lessons * 2)"
+      },
+      {
+       "id": "s1-l2-4",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-number",
+       "difficulty": 1,
+       "prompt": "What will this print?",
+       "hint": "minutes holds a number, not text.",
+       "explanation": "minutes holds the integer 10, so minutes + 5 is worked out as maths: 15.",
+       "data": {
+        "code": "minutes = 10\nprint(minutes + 5)",
+        "options": [
+         {
+          "text": "15",
+          "why": "Right. Python does the maths before printing."
+         },
+         {
+          "text": "minutes + 5",
+          "why": "There are no quotes, so this is maths, not text."
+         },
+         {
+          "text": "105",
+          "why": "That would happen with strings. These are numbers, so they're added."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l2-5",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-number",
+       "difficulty": 2,
+       "prompt": "Careful: what will this print?",
+       "hint": "Look closely at the quotes around \"10\".",
+       "explanation": "Both values are strings, and + on strings joins them end to end: \"10\" + \"5\" is \"105\".",
+       "data": {
+        "code": "x = \"10\"\nprint(x + \"5\")",
+        "options": [
+         {
+          "text": "105",
+          "why": "Right. With strings, + glues the text together."
+         },
+         {
+          "text": "15",
+          "why": "That's maths on numbers. The quotes make these strings."
+         },
+         {
+          "text": "An error",
+          "why": "Joining two strings is allowed. Mixing a string and a number with + would be the error."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l2-6",
+       "type": "concept",
+       "conceptId": "c-fstring",
+       "title": "Mix text and variables with f-strings",
+       "body": "Put an `f` right before the opening quote, and you can drop variables into text with curly brackets `{ }`. This is called an **f-string**.\n\nYou'll use this constantly in AI work: prompts are usually text with blanks filled in.",
+       "code": "name = \"JC\"\nhours = 3\nprint(f\"{name} studied for {hours} hours\")"
+      },
+      {
+       "id": "s1-l2-7",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "tap-fill",
+       "conceptId": "c-fstring",
+       "difficulty": 1,
+       "prompt": "Fill the gap so this prints Today: agents.",
+       "hint": "One letter goes right before the quote.",
+       "explanation": "The f before the quote makes it an f-string, so {topic} is replaced with the variable's value.",
+       "data": {
+        "code": "topic = \"agents\"\nprint(___\"Today: {topic}\")",
+        "tokens": [
+         "f",
+         "s",
+         "$",
+         "str"
+        ],
+        "answer": [
+         "f"
+        ]
+       }
+      },
+      {
+       "id": "s1-l2-8",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "reorder",
+       "conceptId": "c-variable",
+       "difficulty": 2,
+       "prompt": "Put these lines in order so the program prints Hi, JC.",
+       "hint": "A variable has to exist before anything can use it.",
+       "explanation": "Python runs top to bottom, so each variable must be created before the line that uses it.",
+       "data": {
+        "lines": [
+         "name = \"JC\"",
+         "greeting = f\"Hi, {name}\"",
+         "print(greeting)"
+        ]
+       }
+      },
+      {
+       "id": "s1-l2-9",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-fstring",
+       "difficulty": 3,
+       "prompt": "Create a variable `tool` that holds `\"Python\"`. Then use an f-string to print:\n\n`I am learning Python`",
+       "hint": "First line: tool = \"Python\". Second line: print an f-string with {tool} in it.",
+       "explanation": "Storing the value in a variable means you can change it in one place and every f-string that uses it updates.",
+       "data": {
+        "starter": "",
+        "solution": "tool = \"Python\"\nprint(f\"I am learning {tool}\")",
+        "tests": {
+         "stdout": "I am learning Python",
+         "asserts": [
+          {
+           "code": "tool == 'Python'",
+           "message": "Make a variable called tool that holds \"Python\"."
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "s1-l3",
+     "title": "Lists: many things in one place",
+     "summary": "Keep values in order, pick one out, and add more.",
+     "conceptIds": [
+      "c-list",
+      "c-index",
+      "c-append"
+     ],
+     "screens": [
+      {
+       "id": "s1-l3-1",
+       "type": "concept",
+       "conceptId": "c-list",
+       "title": "A list holds several values",
+       "body": "A **list** keeps several values in order. Write it with square brackets `[ ]`, with commas between items.",
+       "code": "topics = [\"prompts\", \"tokens\", \"agents\"]\nprint(topics)"
+      },
+      {
+       "id": "s1-l3-2",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-list",
+       "difficulty": 1,
+       "prompt": "What will this print?",
+       "hint": "Printing a whole list shows the brackets too.",
+       "explanation": "Printing a list shows the whole list, brackets included. Python always displays strings in a list with single quotes.",
+       "data": {
+        "code": "models = [\"small\", \"large\"]\nprint(models)",
+        "options": [
+         {
+          "text": "['small', 'large']",
+          "why": "Right. Python shows the list with brackets, using single quotes."
+         },
+         {
+          "text": "small large",
+          "why": "That's what you'd get printing each item. Printing the list shows the brackets."
+         },
+         {
+          "text": "[\"small\", \"large\"]",
+          "why": "Close, but Python displays strings in a list with single quotes."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l3-3",
+       "type": "concept",
+       "conceptId": "c-index",
+       "title": "Get one item by its position",
+       "body": "Each item has a position number called an **index**. Python counts from **0**, so the first item is `topics[0]`.\n\nIt feels odd at first. Think of the index as \"how many steps from the start\".",
+       "code": "topics = [\"prompts\", \"tokens\", \"agents\"]\nprint(topics[0])\nprint(topics[2])"
+      },
+      {
+       "id": "s1-l3-4",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-index",
+       "difficulty": 1,
+       "prompt": "What will this print?",
+       "hint": "Count from 0: plan is position 0.",
+       "explanation": "Positions start at 0, so steps[1] is the second item: act.",
+       "data": {
+        "code": "steps = [\"plan\", \"act\", \"check\"]\nprint(steps[1])",
+        "options": [
+         {
+          "text": "act",
+          "why": "Right. Index 1 is the second item, because counting starts at 0."
+         },
+         {
+          "text": "plan",
+          "why": "plan is at index 0. Index 1 is one step further."
+         },
+         {
+          "text": "check",
+          "why": "check is at index 2."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l3-5",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "fix-bug",
+       "conceptId": "c-index",
+       "difficulty": 2,
+       "prompt": "This should print `calculator`, the last tool. It crashes instead. Fix it.",
+       "hint": "There are two items. If counting starts at 0, what's the last position?",
+       "explanation": "With two items, the positions are 0 and 1. Asking for 2 goes past the end (an IndexError). tools[-1] also works: negative indexes count from the end.",
+       "data": {
+        "starter": "tools = [\"search\", \"calculator\"]\nprint(tools[2])",
+        "solution": "tools = [\"search\", \"calculator\"]\nprint(tools[1])",
+        "tests": {
+         "stdout": "calculator"
+        }
+       }
+      },
+      {
+       "id": "s1-l3-6",
+       "type": "concept",
+       "conceptId": "c-append",
+       "title": "Grow a list and measure it",
+       "body": "`.append(value)` adds an item to the end of a list. `len(...)` tells you how many items it has.\n\nThe dot means \"use an action that belongs to this list\". Actions like this are called **methods**.",
+       "code": "notes = []\nnotes.append(\"tokens\")\nnotes.append(\"agents\")\nprint(len(notes))"
+      },
+      {
+       "id": "s1-l3-7",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "tap-fill",
+       "conceptId": "c-append",
+       "difficulty": 2,
+       "prompt": "Fill the gaps: add \"practise\" to the list, then print how many items it has.",
+       "hint": "One gap adds to the list, the other counts it.",
+       "explanation": "append adds to the end of the list; len counts the items. The list ends up with 2.",
+       "data": {
+        "code": "tasks = [\"read\"]\ntasks.___(\"practise\")\nprint(___(tasks))",
+        "tokens": [
+         "append",
+         "len",
+         "add",
+         "size",
+         "count"
+        ],
+        "answer": [
+         "append",
+         "len"
+        ]
+       }
+      },
+      {
+       "id": "s1-l3-8",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-append",
+       "difficulty": 3,
+       "prompt": "Make a list called `skills` holding `\"python\"` and `\"prompting\"`. Add `\"agents\"` with `.append()`, then print how many skills there are.",
+       "hint": "Three lines: make the list, append to it, print len(skills).",
+       "explanation": "The list starts with 2 items, append makes it 3, and len(skills) prints 3.",
+       "data": {
+        "starter": "",
+        "solution": "skills = [\"python\", \"prompting\"]\nskills.append(\"agents\")\nprint(len(skills))",
+        "tests": {
+         "stdout": "3",
+         "asserts": [
+          {
+           "code": "skills == ['python', 'prompting', 'agents']",
+           "message": "skills should end up as python, prompting, agents, in that order."
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "s1-l4",
+     "title": "Repeat with loops",
+     "summary": "Run the same lines for every item in a list.",
+     "conceptIds": [
+      "c-for",
+      "c-indent"
+     ],
+     "screens": [
+      {
+       "id": "s1-l4-1",
+       "type": "concept",
+       "conceptId": "c-for",
+       "title": "Repeat for every item",
+       "body": "A **for loop** runs the same lines once for each item in a list. Each time round, the loop variable holds the next item.\n\nRead it out loud: \"for each topic in topics, print the topic\".",
+       "code": "topics = [\"prompts\", \"tokens\", \"agents\"]\nfor topic in topics:\n    print(topic)"
+      },
+      {
+       "id": "s1-l4-2",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-for",
+       "difficulty": 1,
+       "prompt": "What will this print?",
+       "hint": "The indented line runs once per item.",
+       "explanation": "The loop runs print(n * 10) three times, once for each number, so you get three lines.",
+       "data": {
+        "code": "for n in [1, 2, 3]:\n    print(n * 10)",
+        "options": [
+         {
+          "text": "10\n20\n30",
+          "why": "Right. One line per item, each multiplied by 10."
+         },
+         {
+          "text": "60",
+          "why": "The loop prints each time round. It doesn't add them up."
+         },
+         {
+          "text": "1\n2\n3",
+          "why": "Each n is multiplied by 10 before it's printed."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l4-3",
+       "type": "concept",
+       "conceptId": "c-indent",
+       "title": "Indentation shows what's inside",
+       "body": "The lines **inside** a loop are pushed right by 4 spaces. This is **indentation**, and in Python it isn't decoration: it's how Python knows which lines repeat.\n\nThe line before them ends with a colon `:`, which means \"a block starts here\".",
+       "code": "for name in [\"Ana\", \"Ben\"]:\n    print(f\"Hi {name}\")\nprint(\"Done\")"
+      },
+      {
+       "id": "s1-l4-4",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "predict",
+       "conceptId": "c-indent",
+       "difficulty": 2,
+       "prompt": "What will this print?",
+       "hint": "Which lines are indented? Only those repeat.",
+       "explanation": "Only the indented print(x) repeats. print(\"end\") isn't indented, so it runs once, after the loop.",
+       "data": {
+        "code": "for x in [\"a\", \"b\"]:\n    print(x)\nprint(\"end\")",
+        "options": [
+         {
+          "text": "a\nb\nend",
+          "why": "Right. The loop prints a and b, then the last line runs once."
+         },
+         {
+          "text": "a\nend\nb\nend",
+          "why": "That would need print(\"end\") to be indented inside the loop."
+         },
+         {
+          "text": "end",
+          "why": "The loop runs first, printing each item."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s1-l4-5",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "reorder",
+       "conceptId": "c-for",
+       "difficulty": 2,
+       "prompt": "Put these lines in order so the program prints 12, the total of the numbers.",
+       "hint": "Start the total at 0 before the loop. Print once, after the loop.",
+       "explanation": "total starts at 0, the loop adds each number to it, and print runs once at the end: 2 + 4 + 6 = 12.",
+       "data": {
+        "lines": [
+         "total = 0",
+         "for n in [2, 4, 6]:",
+         "    total = total + n",
+         "print(total)"
+        ]
+       }
+      },
+      {
+       "id": "s1-l4-6",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "fix-bug",
+       "conceptId": "c-indent",
+       "difficulty": 2,
+       "prompt": "This should print plan, then act. It won't run. Fix it.",
+       "hint": "The line after the colon needs to be pushed right.",
+       "explanation": "After a line ending in :, Python expects an indented block. Without it you get an IndentationError.",
+       "data": {
+        "starter": "for word in [\"plan\", \"act\"]:\nprint(word)",
+        "solution": "for word in [\"plan\", \"act\"]:\n    print(word)",
+        "tests": {
+         "stdout": "plan\nact"
+        }
+       }
+      },
+      {
+       "id": "s1-l4-7",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-for",
+       "difficulty": 3,
+       "prompt": "Use a for loop to print each model size on its own line.",
+       "hint": "for size in models: then an indented print(size).",
+       "explanation": "The loop takes each item in turn and the indented print shows it.",
+       "data": {
+        "starter": "models = [\"small\", \"medium\", \"large\"]\n",
+        "solution": "models = [\"small\", \"medium\", \"large\"]\nfor size in models:\n    print(size)",
+        "tests": {
+         "stdout": "small\nmedium\nlarge"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "s1-p",
+     "kind": "project",
+     "title": "Mini project: a prompt builder",
+     "summary": "Combine variables, f-strings, lists and loops into a real prompt template.",
+     "conceptIds": [
+      "c-template"
+     ],
+     "screens": [
+      {
+       "id": "s1-p-1",
+       "type": "concept",
+       "conceptId": "c-template",
+       "title": "Put it all together",
+       "body": "AI apps often send a model the same instructions with different details filled in. That's a **prompt template**.\n\nYou already know everything needed to build one: variables, f-strings, lists and loops. You'll build it in three steps.",
+       "code": "role = \"tutor\"\nprint(f\"You are a helpful {role}.\")"
+      },
+      {
+       "id": "s1-p-2",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-template",
+       "difficulty": 2,
+       "prompt": "**Step 1.** Make a variable `role` that holds `\"tutor\"`. Use an f-string to print:\n\n`You are a helpful tutor.`",
+       "hint": "role = \"tutor\" on the first line, then print(f\"...{role}...\").",
+       "explanation": "Keeping the role in a variable means you can reuse the template for a coach, a reviewer or anything else.",
+       "data": {
+        "starter": "",
+        "solution": "role = \"tutor\"\nprint(f\"You are a helpful {role}.\")",
+        "tests": {
+         "stdout": "You are a helpful tutor.",
+         "asserts": [
+          {
+           "code": "role == 'tutor'",
+           "message": "Make a variable called role that holds \"tutor\"."
+          }
+         ]
+        }
+       }
+      },
+      {
+       "id": "s1-p-3",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-for",
+       "difficulty": 2,
+       "prompt": "**Step 2.** Loop over `questions` and print each one with `Q: ` in front, like:\n\n`Q: What is a token?`",
+       "hint": "for q in questions: then an indented print(f\"Q: {q}\").",
+       "explanation": "The loop fills the same pattern with each question in turn. That's the heart of a template.",
+       "data": {
+        "starter": "questions = [\"What is a token?\", \"What is an agent?\"]\n",
+        "solution": "questions = [\"What is a token?\", \"What is an agent?\"]\nfor q in questions:\n    print(f\"Q: {q}\")",
+        "tests": {
+         "stdout": "Q: What is a token?\nQ: What is an agent?"
+        }
+       }
+      },
+      {
+       "id": "s1-p-4",
+       "type": "exercise",
+       "module": "python",
+       "moduleVersion": 1,
+       "exerciseType": "write",
+       "conceptId": "c-template",
+       "difficulty": 3,
+       "prompt": "**Step 3.** Combine them. For each question, print one full prompt:\n\n`As a tutor, answer: What is a token?`",
+       "hint": "Inside the loop, use both {role} and {q} in one f-string.",
+       "explanation": "This is a real prompt template: one fixed pattern, filled with a variable and every item in a list.",
+       "data": {
+        "starter": "role = \"tutor\"\nquestions = [\"What is a token?\", \"What is an agent?\"]\n",
+        "solution": "role = \"tutor\"\nquestions = [\"What is a token?\", \"What is an agent?\"]\nfor q in questions:\n    print(f\"As a {role}, answer: {q}\")",
+        "tests": {
+         "stdout": "As a tutor, answer: What is a token?\nAs a tutor, answer: What is an agent?"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Session 2 · How LLMs and agents work",
+   "summary": "No code: the ideas behind models, prompts and agents.",
+   "sourceFiles": [
+    "Built-in sample"
+   ],
+   "version": 1,
+   "lessons": [
+    {
+     "id": "s2-l1",
+     "title": "What a language model does",
+     "summary": "LLMs, tokens, context windows and prompts.",
+     "conceptIds": [
+      "c-llm",
+      "c-token",
+      "c-context",
+      "c-prompt"
+     ],
+     "screens": [
+      {
+       "id": "s2-l1-1",
+       "type": "concept",
+       "conceptId": "c-llm",
+       "title": "Models predict the next piece of text",
+       "body": "A **large language model** (LLM) is a program trained on huge amounts of text to do one thing well: predict which piece of text is likely to come next.\n\nChat assistants are built on this. They write a reply by predicting it one small piece at a time.",
+       "caveat": "\"Predicting the next word\" undersells it: to predict well, models pick up a lot about language, facts and reasoning patterns. They can still be confidently wrong."
+      },
+      {
+       "id": "s2-l1-2",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "choice",
+       "conceptId": "c-llm",
+       "difficulty": 1,
+       "prompt": "At its core, what is an LLM trained to do?",
+       "hint": "Think about how a reply gets written, piece by piece.",
+       "explanation": "An LLM is trained to predict likely next text. Everything else it does is built on that.",
+       "data": {
+        "options": [
+         {
+          "text": "Predict the next piece of text",
+          "why": "Right. Replies are built by predicting one piece at a time."
+         },
+         {
+          "text": "Look up answers in a database",
+          "why": "By default it doesn't look anything up. It generates text from patterns learned in training."
+         },
+         {
+          "text": "Run the code you type",
+          "why": "That's what an interpreter like Python does, not a language model."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s2-l1-3",
+       "type": "concept",
+       "conceptId": "c-token",
+       "title": "Models read tokens, not words",
+       "body": "Models break text into **tokens**: chunks that are often a whole word, part of a word, or punctuation. A long word like \"unbelievable\" might be split into a few pieces.\n\nTokens matter because a model can only take in so many at once. That limit is the **context window**. Usage is also usually priced per token."
+      },
+      {
+       "id": "s2-l1-4",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "scenario",
+       "conceptId": "c-context",
+       "difficulty": 2,
+       "prompt": "What limit have you hit?",
+       "hint": "Which limit is about how much text the model can take in at once?",
+       "explanation": "The context window caps how many tokens a model can take in at once. Long materials get split into chunks to fit.",
+       "data": {
+        "scenario": "You paste a 300-page course PDF into a chat with your question. The tool says the input is too long.",
+        "options": [
+         {
+          "text": "The context window",
+          "why": "Right. Your input has more tokens than the model can take in at once."
+         },
+         {
+          "text": "The training data size",
+          "why": "Training data is what the model learned from. It doesn't limit what you send."
+         },
+         {
+          "text": "The number of prompts per day",
+          "why": "That's a usage limit, not about how long one input can be."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s2-l1-5",
+       "type": "concept",
+       "conceptId": "c-prompt",
+       "title": "The prompt is your input",
+       "body": "A **prompt** is everything you send the model: your instructions, any examples, and the material to work on. The reply depends heavily on it.\n\nSpecific prompts get better results: say who the reply is for, what format you want, and what to avoid."
+      },
+      {
+       "id": "s2-l1-6",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "choice",
+       "conceptId": "c-prompt",
+       "difficulty": 1,
+       "prompt": "Which prompt is most likely to give useful study notes?",
+       "hint": "Which one says who it's for and what format to use?",
+       "explanation": "Saying the format (5 bullets), the audience (a beginner) and a rule (define terms) gives the model much more to work with.",
+       "data": {
+        "options": [
+         {
+          "text": "Summarize this.",
+          "why": "It works, but the model has to guess the length, format and level."
+         },
+         {
+          "text": "Summarize this lecture in 5 bullet points for a beginner, defining each technical term.",
+          "why": "Right. Audience, format and a clear rule."
+         },
+         {
+          "text": "Write about AI.",
+          "why": "Too vague: no material, audience or format."
+         }
+        ],
+        "answer": 1
+       }
+      },
+      {
+       "id": "s2-l1-7",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "match",
+       "conceptId": "c-token",
+       "difficulty": 1,
+       "prompt": "Match each term to what it means.",
+       "hint": "Start with the one you're surest of.",
+       "explanation": "These four terms come up in almost every conversation about LLMs.",
+       "data": {
+        "pairs": [
+         [
+          "LLM",
+          "Predicts the next piece of text"
+         ],
+         [
+          "Token",
+          "A chunk of text the model reads"
+         ],
+         [
+          "Prompt",
+          "Everything you send the model"
+         ],
+         [
+          "Context window",
+          "How much it can take in at once"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "s2-l1-8",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "fill",
+       "conceptId": "c-context",
+       "difficulty": 2,
+       "prompt": "Fill the blanks.",
+       "hint": "One is the unit of text, the other is the name of the limit.",
+       "explanation": "Models read tokens, and the context window is how many tokens fit at once.",
+       "data": {
+        "text": "Models break text into ___, and the most they can take in at once is called the context ___.",
+        "answers": [
+         [
+          "tokens",
+          "token"
+         ],
+         [
+          "window"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s2-l2",
+     "title": "Agents: models that act",
+     "summary": "Tools, the agent loop, and what makes an agent.",
+     "conceptIds": [
+      "c-agent",
+      "c-tool",
+      "c-agent-loop"
+     ],
+     "screens": [
+      {
+       "id": "s2-l2-1",
+       "type": "concept",
+       "conceptId": "c-agent",
+       "title": "An agent takes actions",
+       "body": "An **AI agent** is an LLM that can take actions toward a goal, not just reply once. It decides what to do next, does it, looks at the result, and keeps going until the goal is done."
+      },
+      {
+       "id": "s2-l2-2",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "choice",
+       "conceptId": "c-agent",
+       "difficulty": 1,
+       "prompt": "What makes an agent different from a single chat reply?",
+       "hint": "Think about what happens after the first response.",
+       "explanation": "An agent acts, checks the result, and continues. A single reply stops after answering once.",
+       "data": {
+        "options": [
+         {
+          "text": "It takes actions and keeps going until the goal is done",
+          "why": "Right. The repeated act-and-check is what makes it an agent."
+         },
+         {
+          "text": "It uses a bigger model",
+          "why": "Any size of model can be used in an agent. It's about the loop, not the size."
+         },
+         {
+          "text": "It never makes mistakes",
+          "why": "Agents make mistakes too. Good ones check results so they can recover."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s2-l2-3",
+       "type": "concept",
+       "conceptId": "c-tool",
+       "title": "Tools are how agents act",
+       "body": "A **tool** is a function the model is allowed to ask for, like searching the web, running code or reading a file. The model doesn't run the tool itself: it asks, your program runs it, and the result goes back to the model.\n\nThat links straight back to Python: a tool is usually just a function."
+      },
+      {
+       "id": "s2-l2-4",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "scenario",
+       "conceptId": "c-tool",
+       "difficulty": 2,
+       "prompt": "What should the agent do?",
+       "hint": "Is this something the model could know from training?",
+       "explanation": "Current information isn't in training data. A tool fetches it, and the result is sent back to the model.",
+       "data": {
+        "scenario": "An agent is asked to convert 50 USD into today's euros. Today's rate isn't in its training data.",
+        "options": [
+         {
+          "text": "Call a tool that fetches the current rate",
+          "why": "Right. Tools give the agent fresh information it can't know."
+         },
+         {
+          "text": "Use the rate it remembers from training",
+          "why": "Training data is out of date by definition. This risks a wrong answer."
+         },
+         {
+          "text": "Refuse, since it can't know the rate",
+          "why": "With the right tool, it can find out. Refusing is unnecessary."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s2-l2-5",
+       "type": "concept",
+       "conceptId": "c-agent-loop",
+       "title": "The agent loop",
+       "body": "Most agents run the same loop: **plan** what to do, **act** (often by calling a tool), **observe** the result, then decide whether to stop or go round again.\n\nPrimer builds lessons the same way: it plans an outline, drafts exercises, checks them by running the code, and repairs anything that fails."
+      },
+      {
+       "id": "s2-l2-6",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "order",
+       "conceptId": "c-agent-loop",
+       "difficulty": 2,
+       "prompt": "Put one round of the agent loop in order.",
+       "hint": "It starts with a goal and ends with a decision.",
+       "explanation": "Goal, plan, act, observe, decide. If it isn't done, it plans again with what it just learned.",
+       "data": {
+        "steps": [
+         "Get a goal",
+         "Plan the next step",
+         "Call a tool",
+         "Observe the result",
+         "Decide: done, or go again"
+        ]
+       }
+      },
+      {
+       "id": "s2-l2-7",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "scenario",
+       "conceptId": "c-tool",
+       "difficulty": 3,
+       "prompt": "What should happen next?",
+       "hint": "In a well-built agent, who gets to see the error?",
+       "explanation": "Sending the error back lets the model adjust, for example by fixing its request or trying another tool.",
+       "data": {
+        "scenario": "Your agent calls a search tool and it returns an error instead of results.",
+        "options": [
+         {
+          "text": "The error goes back to the model, which can try another approach",
+          "why": "Right. Errors are just another result to observe."
+         },
+         {
+          "text": "The program stops and gives up on the goal",
+          "why": "That throws away the agent's ability to recover."
+         },
+         {
+          "text": "The model carries on as if the search worked",
+          "why": "That's the failure good agents are built to avoid: acting on results that don't exist."
+         }
+        ],
+        "answer": 0
+       }
+      },
+      {
+       "id": "s2-l2-8",
+       "type": "exercise",
+       "module": "core",
+       "moduleVersion": 1,
+       "exerciseType": "flashcard",
+       "conceptId": "c-agent-loop",
+       "difficulty": 1,
+       "prompt": "Recall it.",
+       "hint": "Think of the loop: plan, act, ...",
+       "explanation": "Observing the result is what lets an agent correct itself.",
+       "data": {
+        "front": "What does an agent do after each action?",
+        "back": "It observes the result, then decides whether to stop or act again."
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
