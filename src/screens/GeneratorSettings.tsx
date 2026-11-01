@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../core/store';
-import { generator, GeneratorError } from '../core/generator';
+import { generator, GeneratorError, normalizeAddress } from '../core/generator';
 
 export function GeneratorSettings() {
   const saved = useStore((s) => s.generator);
@@ -11,7 +11,8 @@ export function GeneratorSettings() {
   const [testing, setTesting] = useState(false);
 
   async function test() {
-    const cfg = { url: url.trim(), token: token.trim() };
+    const cfg = { url: normalizeAddress(url), token: token.trim() };
+    setUrl(cfg.url);
     setTesting(true);
     setStatus(null);
     try {

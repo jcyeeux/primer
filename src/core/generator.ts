@@ -50,8 +50,18 @@ export interface JobState {
 
 export class GeneratorError extends Error {}
 
+/** Keeps only the site part of an address, so a pasted ".../api/health" still works. */
+export function normalizeAddress(url: string): string {
+  const raw = url.trim();
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).origin;
+  } catch {
+    return raw.replace(/\/+$/, '');
+  }
+}
+
 async function call<T>(cfg: GeneratorConfig, path: string, init: RequestInit = {}): Promise<T> {
-  const base = cfg.url.replace(/\/+$/, '');
+  const base = normalizeAddress(cfg.url);
   let res: Response;
   try {
     res = await fetch(`${base}${path}`, {
@@ -59,7 +69,12 @@ async function call<T>(cfg: GeneratorConfig, path: string, init: RequestInit = {
       headers: { ...(init.headers ?? {}), ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
     });
   } catch {
-    throw new GeneratorError("Couldn't reach the lesson generator. Check its address in Settings and that it's running.");
+    throw new GeneratorError(
+      `Couldn't reach the generator. Check that it's running, and that its PRIMER_ALLOWED_ORIGINS is exactly ${location.origin}`,
+    );
+  }
+  if (res.status === 404 && path === '/api/health') {
+    throw new GeneratorError('No generator at this address. Use the URL shown on the service page in Render.');
   }
   if (!res.ok) {
     let detail = `The generator returned an error (${res.status}).`;
@@ -71,7 +86,12 @@ async function call<T>(cfg: GeneratorConfig, path: string, init: RequestInit = {
     }
     throw new GeneratorError(detail);
   }
-  return res.json() as Promise<T>;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    // A web page came back instead of the generator's data: the address points somewhere else.
+    throw new GeneratorError('No generator at this address. Use the URL shown on the service page in Render.');
+  }
 }
 
 export const generator = {
