@@ -77,13 +77,20 @@ def slug(text: str, n: int = 40) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:n] or "x"
 
 
-def outline_to_app(raw: dict, session_id: str) -> dict:
-    """Gives every lesson and concept a stable id."""
-    lessons, seen = [], set()
+def outline_to_app(raw: dict, session_id: str, known: list[dict] | None = None) -> dict:
+    """Gives every lesson and concept a stable id. A concept the course already
+    taught keeps its id, so the learner's mastery of it carries over."""
+    known = known or []
+    known_by_name = {k["name"].strip().lower(): k for k in known}
+    lessons, seen = [], {k["id"] for k in known}
     for i, l in enumerate(raw["lessons"], start=1):
         lid = f"{session_id}-{'p' if l['kind'] == 'project' else 'l'}{i}"
         concepts = []
         for c in l["concepts"]:
+            prior = known_by_name.get(c["name"].strip().lower())
+            if prior:
+                concepts.append({"id": prior["id"], "name": prior["name"], "definition": prior["definition"] or c["definition"]})
+                continue
             cid = "c-" + slug(c["name"])
             while cid in seen:
                 cid += "-2"
@@ -99,6 +106,7 @@ def outline_to_app(raw: dict, session_id: str) -> dict:
         "prerequisites": raw["prerequisites"],
         "conflicts": raw["conflicts"],
         "lessons": lessons,
+        "knownConcepts": [k["name"] for k in known],
     }
 
 

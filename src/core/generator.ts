@@ -81,8 +81,18 @@ export const generator = {
     files.forEach((f) => form.append('files', f, f.name));
     return call<UploadResult>(cfg, '/api/materials', { method: 'POST', body: form });
   },
-  outline: (cfg: GeneratorConfig, materialsId: string, sessionId: string) =>
-    call<Outline>(cfg, '/api/outline', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ materialsId, sessionId }) }),
+  /** `course` is the course this session continues, so the plan builds on what's already taught. */
+  outline: (cfg: GeneratorConfig, materialsId: string, sessionId: string, course?: { title: string; concepts: { id: string; name: string; definition: string }[] }) =>
+    call<Outline>(cfg, '/api/outline', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        materialsId,
+        sessionId,
+        courseTitle: course?.title ?? '',
+        knownConcepts: (course?.concepts ?? []).map(({ id, name, definition }) => ({ id, name, definition })),
+      }),
+    }),
   start: (cfg: GeneratorConfig, materialsId: string, outline: Outline, modules: string[]) =>
     call<JobState>(cfg, '/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ materialsId, outline, modules }) }),
   job: (cfg: GeneratorConfig, id: string) => call<JobState>(cfg, `/api/jobs/${encodeURIComponent(id)}`),

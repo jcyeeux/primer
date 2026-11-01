@@ -35,9 +35,17 @@ Content rules
 The course materials follow, each chunk tagged with a ref. Cite refs exactly as written."""
 
 
-def propose_outline(provider: Provider, materials: str, has_code: bool, session_id: str) -> dict:
+def propose_outline(provider: Provider, materials: str, has_code: bool, session_id: str, known: list[dict] | None = None, course_title: str = "") -> dict:
+    known = known or []
+    continuing = ""
+    if known:
+        names = ", ".join(k["name"] for k in known)
+        continuing = f"""
+This session continues the course "{course_title}". The learner already learned: {names}.
+Don't re-teach those. Build on them, and when one comes up again, use its exact name.
+"""
     prompt = f"""Propose an outline for one study session from these materials.
-
+{continuing}
 - 3 to 6 lessons, each finishable in under 15 minutes, in a sensible teaching order.
 - Then one final lesson with kind "project": a mini project that combines the session's lessons into one small, real result.
 - Each lesson has 1 to 4 concepts, each with a one-sentence plain-language definition.
@@ -46,14 +54,14 @@ def propose_outline(provider: Provider, materials: str, has_code: bool, session_
 - prerequisites: what the materials assume the learner already knows.
 - conflicts: errors, contradictions or outdated APIs you notice in the materials. Empty if none."""
     raw = provider.complete_json(task="outline", instructions=INSTRUCTIONS, materials=materials, prompt=prompt, schema=schema.OUTLINE)
-    out = schema.outline_to_app(raw, session_id)
+    out = schema.outline_to_app(raw, session_id, known)
     out["modules"] = ["core"] + [m for m in out["modules"] if m in MODULES and m != "core"]
     return out
 
 
 def _draft_prompt(outline: dict, lesson: dict, modules: list[str]) -> str:
     idx = outline["lessons"].index(lesson)
-    earlier = [c["name"] for l in outline["lessons"][:idx] for c in l["concepts"]]
+    earlier = list(outline.get("knownConcepts", [])) + [c["name"] for l in outline["lessons"][:idx] for c in l["concepts"]]
     concepts = "\n".join(f'- {c["name"]}: {c["definition"]}' for c in lesson["concepts"])
     project = (
         "This is the session's mini project: mostly production exercises that build one small result step by step, each step building on the last."
@@ -65,7 +73,7 @@ def _draft_prompt(outline: dict, lesson: dict, modules: list[str]) -> str:
 Concepts to teach (use these exact names in each screen's "concept"):
 {concepts}
 
-Already taught in earlier lessons (you may build on these): {", ".join(earlier) or "nothing yet"}
+Already taught in earlier lessons and sessions (build on these, don't re-teach them): {", ".join(earlier) or "nothing yet"}
 Draw from these refs: {", ".join(lesson["sourceRefs"]) or "any relevant part"}
 
 Structure

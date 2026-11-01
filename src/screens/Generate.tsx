@@ -5,6 +5,7 @@ import { checkImport, verifyCode } from '../core/importer';
 import { getModule } from '../core/registry';
 import { python } from '../runner/python';
 import type { Course } from '../core/types';
+import { useCourses } from '../core/content';
 import { go, href } from '../ui/router';
 import { CheckIcon, CloseIcon } from '../ui/Icons';
 
@@ -19,8 +20,10 @@ type Step =
  * Upload → outline review → generation → in-browser verification → add.
  * The outline is the cheap checkpoint: nothing expensive runs until it's approved.
  */
-export function Generate({ files, onReset }: { files: File[] | null; onReset: () => void }) {
+export function Generate({ files, targetId, onReset }: { files: File[] | null; targetId: string; onReset: () => void }) {
   const cfg = useStore((s) => s.generator);
+  const courses = useCourses();
+  const target = courses.find((c) => c.id === targetId);
   const pending = useStore((s) => s.pendingJob);
   const setPending = useStore((s) => s.setPendingJob);
   const [step, setStep] = useState<Step | null>(pending ? { kind: 'job', jobId: pending.id } : null);
@@ -34,12 +37,14 @@ export function Generate({ files, onReset }: { files: File[] | null; onReset: ()
         setStep({ kind: 'uploading', names: files.map((f) => f.name) });
         const upload = await generator.upload(cfg, files);
         setStep({ kind: 'outlining', upload });
-        const outline = await generator.outline(cfg, upload.materialsId, newSessionId());
+        const outline = await generator.outline(cfg, upload.materialsId, newSessionId(), target && { title: target.title, concepts: target.concepts });
         setStep({ kind: 'review', upload, outline });
       } catch (e) {
         setStep({ kind: 'error', message: e instanceof GeneratorError ? e.message : 'Something went wrong while reading your materials.' });
       }
     })();
+    // The target course is fixed once planning starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, cfg]);
 
   if (!step) return null;
@@ -75,7 +80,7 @@ export function Generate({ files, onReset }: { files: File[] | null; onReset: ()
         onApprove={async (outline, modules) => {
           try {
             const job = await generator.start(cfg, step.upload.materialsId, outline, modules);
-            setPending({ id: job.id, title: outline.title });
+            setPending({ id: job.id, title: outline.title, courseId: targetId });
             setStep({ kind: 'job', jobId: job.id });
           } catch (e) {
             setStep({ kind: 'error', message: e instanceof GeneratorError ? e.message : 'Generation could not start.' });
@@ -88,6 +93,7 @@ export function Generate({ files, onReset }: { files: File[] | null; onReset: ()
   return (
     <JobProgress
       jobId={step.jobId}
+      targetId={pending?.courseId ?? targetId}
       onFinished={() => {
         setPending(null);
         onReset();
@@ -193,15 +199,15 @@ function OutlineReview({ upload, initial, onApprove, onCancel }: { upload: Uploa
   );
 }
 
-function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => void }) {
+function JobProgress({ jobId, targetId, onFinished }: { jobId: string; targetId: string; onFinished: () => void }) {
   const cfg = useStore((s) => s.generator);
-  const courses = useStore((s) => s.importedCourses);
+  const courses = useCourses();
   const importCourse = useStore((s) => s.importCourse);
   const addSession = useStore((s) => s.addSession);
   const [job, setJob] = useState<JobState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [checked, setChecked] = useState<{ course: Course; problems: string[] } | null>(null);
-  const [target, setTarget] = useState<string>('new');
+  const target = targetId;
 
   // Poll while the job runs. Leaving the screen is fine: the job id is saved.
   useEffect(() => {
@@ -245,7 +251,10 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
     if (target === 'new') {
       importCourse({ ...checked.course, id: 'gen-' + session.id, title: session.title, subject: session.title, description: session.summary });
     } else {
-      addSession(target, session, checked.course.concepts, raw.modules ?? checked.course.modules);
+      // Match the course's numbering: "Session 3 · Title".
+      const count = courses.find((c) => c.id === target)?.sessions.length ?? 0;
+      const title = /^session \d+/i.test(session.title) ? session.title : `Session ${count + 1} · ${session.title}`;
+      addSession(target, { ...session, title }, checked.course.concepts, raw.modules ?? checked.course.modules);
     }
     onFinished();
     go('path');
@@ -306,16 +315,9 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
       {checked && checked.problems.length === 0 && (
         <>
           <p className="ok-note">All checks passed.</p>
-          <label className="field">
-            <span>Add to</span>
-            <select value={target} onChange={(e) => setTarget(e.target.value)}>
-              <option value="new">A new course</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
-            </select>
-          </label>
-          <button className="btn primary block pressable" onClick={add}>Add to my path</button>
+          <button className="btn primary block pressable" onClick={add}>
+            {target === 'new' ? 'Add as a new course' : `Add to ${courses.find((c) => c.id === target)?.title ?? 'my path'}`}
+          </button>
         </>
       )}
     </section>

@@ -53,7 +53,9 @@ interface State {
   activeCourseId: string | null;
   generator: GeneratorConfig;
   /** A generation job in progress, so leaving the screen never loses it. */
-  pendingJob: { id: string; title: string } | null;
+  pendingJob: { id: string; title: string; courseId: string } | null;
+  /** Sessions generated into a built-in course (built-in course files stay untouched). */
+  courseExtensions: Record<string, { sessions: Session[]; concepts: Concept[]; modules: string[] }>;
 
   startRun: (id: string, kind: Run['kind'], queue: Ref[], fresh?: boolean) => Run;
   recordAnswer: (runId: string, r: Ref, conceptId: string, correct: boolean, code?: string) => { attempts: number; requeued: boolean };
@@ -63,7 +65,7 @@ interface State {
   importCourse: (c: Course) => void;
   addSession: (courseId: string, session: Session, concepts: Concept[], modules: string[]) => void;
   setGenerator: (g: GeneratorConfig) => void;
-  setPendingJob: (j: { id: string; title: string } | null) => void;
+  setPendingJob: (j: { id: string; title: string; courseId: string } | null) => void;
   removeCourse: (id: string) => void;
   toggleModule: (courseId: string, moduleId: string) => void;
   setDailyGoal: (n: number | null) => void;
@@ -98,6 +100,7 @@ export const useStore = create<State>()(
       activeCourseId: null,
       generator: { url: '', token: '' },
       pendingJob: null,
+      courseExtensions: {},
 
       startRun(id, kind, queue, fresh) {
         const existing = get().runs[id];
@@ -181,6 +184,24 @@ export const useStore = create<State>()(
         set((s) => ({ importedCourses: [...s.importedCourses.filter((x) => x.id !== c.id), { ...c, imported: true }], activeCourseId: c.id }));
       },
       addSession(courseId, session, concepts, modules) {
+        if (!get().importedCourses.some((c) => c.id === courseId)) {
+          set((s) => {
+            const ext = s.courseExtensions[courseId] ?? { sessions: [], concepts: [], modules: [] };
+            const known = new Set(ext.concepts.map((k) => k.id));
+            return {
+              courseExtensions: {
+                ...s.courseExtensions,
+                [courseId]: {
+                  sessions: [...ext.sessions.filter((x) => x.id !== session.id), session],
+                  concepts: [...ext.concepts, ...concepts.filter((k) => !known.has(k.id))],
+                  modules: [...new Set([...ext.modules, ...modules])],
+                },
+              },
+              activeCourseId: courseId,
+            };
+          });
+          return;
+        }
         set((s) => ({
           importedCourses: s.importedCourses.map((c) => {
             if (c.id !== courseId) return c;
@@ -229,7 +250,7 @@ export const useStore = create<State>()(
 
 const BACKUP_FORMAT = 'primer-backup';
 const BACKUP_VERSION = 1;
-const PROGRESS_KEYS = ['xp', 'xpByDay', 'studyDays', 'runs', 'completed', 'concepts', 'flags', 'savedCode', 'importedCourses', 'disabledModules', 'dailyGoal', 'activeCourseId'] as const;
+const PROGRESS_KEYS = ['xp', 'xpByDay', 'studyDays', 'runs', 'completed', 'concepts', 'flags', 'savedCode', 'importedCourses', 'courseExtensions', 'disabledModules', 'dailyGoal', 'activeCourseId'] as const;
 
 export interface BackupSummary {
   savedAt: string;
@@ -267,7 +288,7 @@ export function readBackup(text: string): { data: Record<string, unknown>; summa
 }
 
 export function restoreBackup(data: Record<string, unknown>) {
-  useStore.setState({ ...empty, ...data });
+  useStore.setState({ ...empty, importedCourses: [], courseExtensions: {}, ...data });
 }
 
 /** Asks the browser not to clear this app's storage when space runs low. */

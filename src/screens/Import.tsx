@@ -6,12 +6,16 @@ import { getModule } from '../core/registry';
 import { go } from '../ui/router';
 import { UploadIcon } from '../ui/Icons';
 import { Generate, GeneratorNotice } from './Generate';
+import { useActiveCourse, useCourses } from '../core/content';
 
 export function Import() {
   const importCourse = useStore((s) => s.importCourse);
   const generatorUrl = useStore((s) => s.generator.url);
   const pendingJob = useStore((s) => s.pendingJob);
   const [materials, setMaterials] = useState<File[] | null>(null);
+  const courses = useCourses();
+  const active = useActiveCourse();
+  const [targetId, setTargetId] = useState(active.id);
   const [needsGenerator, setNeedsGenerator] = useState(false);
   const [check, setCheck] = useState<ImportCheck | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -75,6 +79,18 @@ export function Import() {
         <h1>Add materials</h1>
       </header>
 
+      {generatorUrl && !materials && !pendingJob && (
+        <label className="field">
+          <span>Continue</span>
+          <select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>{c.title}</option>
+            ))}
+            <option value="new">A new course</option>
+          </select>
+        </label>
+      )}
+
       <label className="dropzone pressable" data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <UploadIcon width={28} height={28} />
         <strong>Drop files or tap to choose</strong>
@@ -93,7 +109,7 @@ export function Import() {
 
       {note && <p className="callout">{note}</p>}
       {needsGenerator && <GeneratorNotice />}
-      {(materials || pendingJob) && <Generate files={materials} onReset={() => setMaterials(null)} />}
+      {(materials || pendingJob) && <Generate files={materials} targetId={targetId} onReset={() => setMaterials(null)} />}
 
       {course && (
         <section className="card outline">

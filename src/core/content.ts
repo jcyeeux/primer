@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import sample from '../content/sample-course.json';
 import type { Course, ExerciseScreen, Lesson, Screen, Session } from './types';
 import { ref, splitRef, useStore, type Ref } from './store';
@@ -8,7 +9,21 @@ export const builtInCourses: Course[] = [sample as Course];
 
 export function useCourses(): Course[] {
   const imported = useStore((s) => s.importedCourses);
-  return [...builtInCourses, ...imported];
+  const extensions = useStore((s) => s.courseExtensions);
+  return useMemo(() => {
+    const extended = builtInCourses.map((c) => {
+      const ext = extensions[c.id];
+      if (!ext) return c;
+      const known = new Set(c.concepts.map((k) => k.id));
+      return {
+        ...c,
+        modules: [...new Set([...c.modules, ...ext.modules])],
+        concepts: [...c.concepts, ...ext.concepts.filter((k) => !known.has(k.id))],
+        sessions: [...c.sessions, ...ext.sessions],
+      };
+    });
+    return [...extended, ...imported];
+  }, [imported, extensions]);
 }
 
 export function useActiveCourse(): Course {

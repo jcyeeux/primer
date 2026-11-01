@@ -110,3 +110,16 @@ def test_job_runs_saves_per_lesson_and_resumes(data_dir):
     assert [l["kind"] for l in session["lessons"]] == ["lesson", "project"]
     assert {c["firstTaughtIn"] for c in session["concepts"]} == {"s9-l1", "s9-p2"}
     assert session["sourceFiles"] == ["notes.md"]
+
+
+def test_continuing_a_course_reuses_known_concepts():
+    provider = FakeProvider([])
+    known = [{"id": "c-list", "name": "list", "definition": "Values in order."}, {"id": "c-print", "name": "print()", "definition": "Shows a value."}]
+    outline = pipeline.propose_outline(provider, "x", True, "s9", known, "Generative & Agentic AI")
+    prompt = provider.calls[0][1]
+    assert "already learned: list, print()" in prompt and "Generative & Agentic AI" in prompt
+    lesson = outline["lessons"][0]
+    assert lesson["concepts"][0]["id"] == "c-list"  # "List" matched case-insensitively, mastery carries over
+    assert outline["knownConcepts"] == ["list", "print()"]
+    draft_prompt = pipeline._draft_prompt(outline, outline["lessons"][1], ["core", "python"])
+    assert "list, print()" in draft_prompt

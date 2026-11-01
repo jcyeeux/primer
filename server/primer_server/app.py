@@ -74,9 +74,17 @@ async def upload(files: list[UploadFile] = File(...)) -> dict:
     }
 
 
+class KnownConcept(BaseModel):
+    id: str
+    name: str
+    definition: str = ""
+
+
 class OutlineRequest(BaseModel):
     materialsId: str
     sessionId: str = "s1"
+    courseTitle: str = ""
+    knownConcepts: list[KnownConcept] = []
 
 
 @app.post("/api/outline", dependencies=[Depends(auth)])
@@ -87,7 +95,14 @@ def outline(req: OutlineRequest, factory=Depends(get_provider_factory)) -> dict:
         raise HTTPException(404, "Those materials aren't on the server any more. Upload them again.") from e
     provider = factory()
     try:
-        result = pipeline.propose_outline(provider, render(materials), any(m.has_code for m in materials), req.sessionId)
+        result = pipeline.propose_outline(
+            provider,
+            render(materials),
+            any(m.has_code for m in materials),
+            req.sessionId,
+            [k.model_dump() for k in req.knownConcepts],
+            req.courseTitle,
+        )
     except Exception as e:
         raise HTTPException(502, str(e)) from e
     result["costUsd"] = round(provider.cost_usd, 4)
