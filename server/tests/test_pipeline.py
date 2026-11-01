@@ -1,0 +1,112 @@
+import json
+
+from conftest import LESSON_BAD, LESSON_FIXED, PROJECT, FakeProvider, ex, concept
+from primer_server import extract, jobs, pipeline, runner
+from primer_server.modules import python as py
+
+
+def test_extract_markdown_and_notebook():
+    md = extract.extract("notes.md", b"# Lists\nA list holds values.\n\n# Loops\nfor x in items: print(x)")
+    assert [c.ref for c in md.chunks] == ["notes.md §1 Lists", "notes.md §2 Loops"]
+    nb = {"cells": [{"cell_type": "markdown", "source": ["# Intro"]}, {"cell_type": "code", "source": "print(1)"}]}
+    m = extract.extract("week1.ipynb", json.dumps(nb).encode())
+    assert m.has_code and m.chunks[1].ref == "week1.ipynb cell 2"
+
+
+def test_extract_rejects_slides_with_a_clear_message():
+    try:
+        extract.extract("deck.pptx", b"")
+    except extract.ExtractError as e:
+        assert "PDF" in str(e)
+    else:
+        raise AssertionError("expected ExtractError")
+
+
+def test_runner_matches_app_harness():
+    r = runner.run('print("hi")', {"stdout": "hi"})
+    assert r["tests"]["failures"] == []
+    r = runner.run("print(missing)")
+    assert r["error"]["type"] == "NameError" and r["error"]["line"] == 1
+    r = runner.run("while True:\n    pass")
+    assert r["error"]["type"] == "Timeout"
+
+
+def test_python_verifier_catches_wrong_key_and_bad_imports():
+    screen = {"exerciseType": "predict", "data": json.loads(LESSON_BAD["screens"][1]["data_json"])}
+    assert any("actually prints" in p for p in py.verify(screen))
+    assert py.check_runnable("import numpy\nx = input()")
+
+
+def test_fix_bug_starter_must_fail():
+    s = {"exerciseType": "fix-bug", "data": {"starter": 'print("ok")', "solution": 'print("ok")', "tests": {"stdout": "ok"}}}
+    assert any("already passes" in p for p in py.verify(s))
+
+
+def test_repair_loop_fixes_a_wrong_answer_key():
+    provider = FakeProvider([LESSON_BAD, LESSON_FIXED])
+    outline = pipeline.propose_outline(provider, "<source>x</source>", True, "s9")
+    log = []
+    screens = pipeline.draft_lesson(provider, "x", outline, outline["lessons"][0], ["core", "python"], log.append)
+    assert [s["type"] for s in screens] == ["concept", "exercise", "exercise"]
+    assert screens[1]["data"]["answer"] == 1
+    repair_prompt = [p for t, p in provider.calls if t == "draft"][1]
+    assert "actually prints" in repair_prompt
+    assert any("repairing" in line for line in log)
+
+
+def test_unfixable_exercise_is_dropped_and_rhythm_kept():
+    provider = FakeProvider([LESSON_BAD] * 3)
+    outline = pipeline.propose_outline(provider, "x", True, "s9")
+    log = []
+    screens = pipeline.draft_lesson(provider, "x", outline, outline["lessons"][0], ["core", "python"], log.append)
+    assert all(s.get("exerciseType") != "predict" for s in screens)
+    assert screens[0]["type"] == "concept" and screens[1]["type"] == "exercise"
+    assert any("dropped after 2 repairs" in line for line in log)
+
+
+def test_tidy_removes_concept_left_without_exercise():
+    a = {"id": "a", "type": "concept"}
+    b = {"id": "b", "type": "concept"}
+    c = {"id": "c", "type": "exercise", "conceptId": "x", "exerciseType": "choice", "data": {}}
+    out, _ = pipeline.tidy([a, b, c])
+    assert [s["id"] for s in out] == ["b", "c"]
+
+
+def test_grounding_labels_and_drops():
+    class Grounder(FakeProvider):
+        def complete_json(self, **kw):
+            return {"items": [{"index": 0, "supported": False, "note": "not in notes"}, {"index": 1, "supported": False, "note": "wrong"}]}
+
+    screens = [
+        {"id": "c1", "type": "concept", "title": "T", "body": "B"},
+        {"id": "e1", "type": "exercise", "module": "core", "exerciseType": "choice", "prompt": "P", "data": {"options": [{"text": "a", "why": ""}], "answer": 0}},
+    ]
+    out, log = pipeline.ground(Grounder([]), "x", screens)
+    assert out[0]["extraContext"] is True and len(out) == 1 and len(log) == 2
+
+
+def test_job_runs_saves_per_lesson_and_resumes(data_dir):
+    mid = jobs.save_materials([extract.extract("notes.md", b"# Lists\nA list holds values in [ ].")])
+    outline = pipeline.propose_outline(FakeProvider([]), "x", True, "s9")
+    job = jobs.create_job(mid, outline, ["core", "python"])
+
+    class Failing(FakeProvider):
+        def complete_json(self, **kw):
+            if kw["task"] == "draft" and not self.drafts:
+                raise RuntimeError("network down")
+            return super().complete_json(**kw)
+
+    jobs.run_job(job["id"], lambda: Failing([LESSON_FIXED]))
+    j = jobs.load_job(job["id"])
+    assert j["status"] == "failed" and "network down" in j["error"]
+    assert list(j["drafts"]) == ["s9-l1"]
+
+    resumed = FakeProvider([PROJECT])
+    jobs.run_job(job["id"], lambda: resumed)
+    j = jobs.load_job(job["id"])
+    assert j["status"] == "done"
+    assert [t for t, _ in resumed.calls].count("draft") == 1  # first lesson was not redone
+    session = j["session"]
+    assert [l["kind"] for l in session["lessons"]] == ["lesson", "project"]
+    assert {c["firstTaughtIn"] for c in session["concepts"]} == {"s9-l1", "s9-p2"}
+    assert session["sourceFiles"] == ["notes.md"]

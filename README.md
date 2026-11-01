@@ -10,7 +10,7 @@ A subject-agnostic **core** handles the lesson path, player, review, XP and stre
 | --- | --- |
 | M0 · Spike: hand-written lesson, Python running in the browser | Done |
 | M1 · Player MVP: Core pack + Python modules, missed-item retry, XP, streak, local saving | Done |
-| M2 · Generation: upload → outline approval → full lesson, verified | Partly: lesson-file import with outline review and in-browser verification. The generation service is next. |
+| M2 · Generation: upload → outline approval → full lesson, verified | Built (`server/`). Needs a real-course run to meet its gate. |
 | M3 · Retention: spaced review, warm-ups, glossary, recap, multiple courses | Early versions included |
 
 ## Run it
@@ -28,6 +28,7 @@ Other commands:
 | `npm test` | Unit tests (streak, review ladder) |
 | `npm run verify` | The verify step: runs every Python snippet, answer key and hidden test in `src/content/` |
 | `npm run scan` | Attribution scan over all tracked files |
+| `cd server && python -m pytest -q tests` | Generator pipeline tests, with a stand-in model (no API key needed) |
 
 The Python runtime (Pyodide) is copied from `node_modules` into `public/pyodide/` on `dev` and `build`, so the app serves it itself. It loads in the background on first visit and is cached for offline use.
 
@@ -43,6 +44,9 @@ src/
   screens/     home, path, player, review, glossary, playground, recap, import, settings
   ui/          code editor, highlighter, option lists, sheets, router
   content/     lesson data (JSON)
+server/
+  primer_server/  extract, pipeline, server-side module verifiers, jobs, API
+  tests/          pipeline and API tests
 public/
   py-worker.js   runs Python off the main thread
   py-harness.py  shared by the app and the verify script, so grading matches verification
@@ -56,9 +60,13 @@ public/
 
 **Storage.** Everything is saved on the device in IndexedDB. Nothing is sent anywhere.
 
+## Generating lessons from your materials
+
+The generator in `server/` is a small Python service: extract → outline (you approve it) → draft → verify by running the code → repair → grounding check → save. See `server/README.md` to run and deploy it, then connect it in **Settings → Lesson generator**. It holds the API key; the app never sees it.
+
 ## Lesson files
 
-Until the generation service exists, lessons can be added as JSON from **Add materials**. The screen shows the proposed outline, runs every code answer to check it, and saves nothing until you approve. It also has a copyable brief that describes the exact file format. See `src/content/sample-course.json` for a full example.
+Lessons can also be added as JSON from **Add materials**. The screen shows the proposed outline, runs every code answer to check it, and saves nothing until you approve. It also has a copyable brief that describes the exact file format. See `src/content/sample-course.json` for a full example.
 
 ## Contributing
 

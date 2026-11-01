@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
-import type { Course } from './types';
+import type { Concept, Course, Session } from './types';
+import type { GeneratorConfig } from './generator';
 import { dayKey } from './dates';
 import { XP, updateConcept, type ConceptState } from './progress';
 
@@ -50,6 +51,9 @@ interface State {
   disabledModules: Record<string, string[]>;
   dailyGoal: number | null;
   activeCourseId: string | null;
+  generator: GeneratorConfig;
+  /** A generation job in progress, so leaving the screen never loses it. */
+  pendingJob: { id: string; title: string } | null;
 
   startRun: (id: string, kind: Run['kind'], queue: Ref[], fresh?: boolean) => Run;
   recordAnswer: (runId: string, r: Ref, conceptId: string, correct: boolean, code?: string) => { attempts: number; requeued: boolean };
@@ -57,6 +61,9 @@ interface State {
   discardRun: (runId: string) => void;
   flag: (f: Omit<Flag, 'at'>) => void;
   importCourse: (c: Course) => void;
+  addSession: (courseId: string, session: Session, concepts: Concept[], modules: string[]) => void;
+  setGenerator: (g: GeneratorConfig) => void;
+  setPendingJob: (j: { id: string; title: string } | null) => void;
   removeCourse: (id: string) => void;
   toggleModule: (courseId: string, moduleId: string) => void;
   setDailyGoal: (n: number | null) => void;
@@ -89,6 +96,8 @@ export const useStore = create<State>()(
       disabledModules: {},
       dailyGoal: null,
       activeCourseId: null,
+      generator: { url: '', token: '' },
+      pendingJob: null,
 
       startRun(id, kind, queue, fresh) {
         const existing = get().runs[id];
@@ -171,6 +180,24 @@ export const useStore = create<State>()(
       importCourse(c) {
         set((s) => ({ importedCourses: [...s.importedCourses.filter((x) => x.id !== c.id), { ...c, imported: true }], activeCourseId: c.id }));
       },
+      addSession(courseId, session, concepts, modules) {
+        set((s) => ({
+          importedCourses: s.importedCourses.map((c) => {
+            if (c.id !== courseId) return c;
+            const known = new Set(c.concepts.map((k) => k.id));
+            return {
+              ...c,
+              modules: [...new Set([...c.modules, ...modules])],
+              // Concepts are scoped to a course: one taught again keeps its first lesson and its mastery.
+              concepts: [...c.concepts, ...concepts.filter((k) => !known.has(k.id))],
+              sessions: [...c.sessions.filter((x) => x.id !== session.id), session],
+            };
+          }),
+          activeCourseId: courseId,
+        }));
+      },
+      setGenerator: (g) => set({ generator: g }),
+      setPendingJob: (j) => set({ pendingJob: j }),
       removeCourse(id) {
         set((s) => ({ importedCourses: s.importedCourses.filter((x) => x.id !== id), activeCourseId: s.activeCourseId === id ? null : s.activeCourseId }));
       },
@@ -189,7 +216,7 @@ export const useStore = create<State>()(
       version: 1,
       storage: createJSONStorage(() => idbStorage),
       partialize: (s) => {
-        const { startRun, recordAnswer, advance, discardRun, flag, importCourse, removeCourse, toggleModule, setDailyGoal, setActiveCourse, resetProgress, ...data } = s;
+        const { startRun, recordAnswer, advance, discardRun, flag, importCourse, addSession, setGenerator, setPendingJob, removeCourse, toggleModule, setDailyGoal, setActiveCourse, resetProgress, ...data } = s;
         return data;
       },
     },

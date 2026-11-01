@@ -4,3 +4,9 @@ dev-dist
 .DS_Store
 *.local
 public/pyodide
+server/data
+server/.venv
+server/.env
+__pycache__
+.pytest_cache
+*.tsbuildinfo

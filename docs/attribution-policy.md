@@ -17,6 +17,6 @@ The codebase, the repository and all Git documentation carry no attribution to t
 
 ## Allowed
 
-- The generation service's provider module (`server/provider/`, not yet built) may name its provider: SDK import, model IDs, API key variable.
+- The generation service's provider module (`server/primer_server/provider/`) and its config (`server/requirements*.txt`, `server/.env.example`) may name the provider: SDK, model IDs, API key variable.
 - Lesson content (`src/content/`) is data. A course about AI will mention AI products.
 - In the product UI, AI-generated lessons and AI feedback stay labelled for the learner. This policy covers code only.

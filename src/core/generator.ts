@@ -1,0 +1,93 @@
+/** Client for the lesson generation service. The service holds the API key; the app never does. */
+
+export interface GeneratorConfig {
+  url: string;
+  token: string;
+}
+
+export interface UploadResult {
+  materialsId: string;
+  files: { name: string; chunks: number; skipped: string[]; hasCode: boolean }[];
+  errors: string[];
+  characters: number;
+}
+
+export interface OutlineConcept {
+  id: string;
+  name: string;
+  definition: string;
+}
+export interface OutlineLesson {
+  id: string;
+  title: string;
+  summary: string;
+  kind: 'lesson' | 'project';
+  sourceRefs: string[];
+  concepts: OutlineConcept[];
+}
+export interface Outline {
+  sessionId: string;
+  title: string;
+  summary: string;
+  language: string;
+  modules: string[];
+  prerequisites: string[];
+  conflicts: string[];
+  lessons: OutlineLesson[];
+  costUsd: number;
+  skipped: Record<string, string[]>;
+}
+
+export interface JobState {
+  id: string;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  lessons: Record<string, { title: string; state: 'waiting' | 'drafting' | 'done' | 'dropped' }>;
+  log: string[];
+  costUsd: number;
+  error: string | null;
+  session: unknown;
+}
+
+export class GeneratorError extends Error {}
+
+async function call<T>(cfg: GeneratorConfig, path: string, init: RequestInit = {}): Promise<T> {
+  const base = cfg.url.replace(/\/+$/, '');
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      ...init,
+      headers: { ...(init.headers ?? {}), ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
+    });
+  } catch {
+    throw new GeneratorError("Couldn't reach the lesson generator. Check its address in Settings and that it's running.");
+  }
+  if (!res.ok) {
+    let detail = `The generator returned an error (${res.status}).`;
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === 'string') detail = body.detail;
+    } catch {
+      /* keep the generic message */
+    }
+    throw new GeneratorError(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const generator = {
+  health: (cfg: GeneratorConfig) => call<{ ok: boolean; tokenRequired: boolean; modules: string[] }>(cfg, '/api/health'),
+  upload(cfg: GeneratorConfig, files: File[]) {
+    const form = new FormData();
+    files.forEach((f) => form.append('files', f, f.name));
+    return call<UploadResult>(cfg, '/api/materials', { method: 'POST', body: form });
+  },
+  outline: (cfg: GeneratorConfig, materialsId: string, sessionId: string) =>
+    call<Outline>(cfg, '/api/outline', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ materialsId, sessionId }) }),
+  start: (cfg: GeneratorConfig, materialsId: string, outline: Outline, modules: string[]) =>
+    call<JobState>(cfg, '/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ materialsId, outline, modules }) }),
+  job: (cfg: GeneratorConfig, id: string) => call<JobState>(cfg, `/api/jobs/${encodeURIComponent(id)}`),
+  resume: (cfg: GeneratorConfig, id: string) => call<JobState>(cfg, `/api/jobs/${encodeURIComponent(id)}/resume`, { method: 'POST' }),
+};
+
+/** Lesson ids must be unique across every course, so each generated session gets its own prefix. */
+export const newSessionId = () => 'g' + Date.now().toString(36);

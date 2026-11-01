@@ -1,0 +1,45 @@
+import json
+
+from fastapi.testclient import TestClient
+
+from conftest import LESSON_FIXED, PROJECT, FakeProvider
+from primer_server import app as app_module
+
+
+def client(monkeypatch, provider, token=""):
+    monkeypatch.setattr(app_module, "ACCESS_TOKEN", token)
+    app_module.app.dependency_overrides[app_module.get_provider_factory] = lambda: (lambda: provider)
+    return TestClient(app_module.app)
+
+
+def test_full_flow(monkeypatch, data_dir):
+    import time
+
+    c = client(monkeypatch, FakeProvider([LESSON_FIXED, PROJECT]))
+    r = c.post("/api/materials", files=[("files", ("notes.md", b"# Lists\nA list holds values.", "text/markdown"))])
+    assert r.status_code == 200, r.text
+    mid = r.json()["materialsId"]
+    outline = c.post("/api/outline", json={"materialsId": mid, "sessionId": "s4"}).json()
+    assert outline["lessons"][0]["id"] == "s4-l1" and outline["modules"] == ["core", "python"]
+    job = c.post("/api/jobs", json={"materialsId": mid, "outline": outline, "modules": outline["modules"]}).json()
+    for _ in range(100):
+        state = c.get(f"/api/jobs/{job['id']}").json()
+        if state["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert state["status"] == "done", state
+    assert len(state["session"]["lessons"]) == 2
+
+
+def test_token_is_required_when_set(monkeypatch, data_dir):
+    c = client(monkeypatch, FakeProvider([]), token="secret")
+    assert c.get("/api/health").json()["tokenRequired"] is True
+    files = [("files", ("n.md", b"# A\ntext here", "text/markdown"))]
+    assert c.post("/api/materials", files=files).status_code == 401
+    assert c.post("/api/materials", files=files, headers={"Authorization": "Bearer secret"}).status_code == 200
+
+
+def test_unsupported_file_explains_itself(monkeypatch, data_dir):
+    c = client(monkeypatch, FakeProvider([]))
+    r = c.post("/api/materials", files=[("files", ("deck.pptx", b"x", "application/octet-stream"))])
+    assert r.status_code == 400 and "PDF" in r.json()["detail"]

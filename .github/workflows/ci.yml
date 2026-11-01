@@ -34,3 +34,17 @@ jobs:
       - name: Verify lesson content (runs every answer key)
         run: npm run verify
       - run: npm run build
+
+  generator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements-dev.txt
+      - name: Pipeline tests (stand-in model, no API key)
+        run: python -m pytest -q tests

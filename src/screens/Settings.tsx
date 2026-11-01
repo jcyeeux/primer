@@ -2,6 +2,7 @@ import { useStore } from '../core/store';
 import { locate, useCourses } from '../core/content';
 import { getModule } from '../core/registry';
 import { HoldButton } from '../ui/HoldButton';
+import { GeneratorSettings } from './GeneratorSettings';
 
 const GOALS: (number | null)[] = [null, 20, 50, 100];
 
@@ -27,6 +28,8 @@ export function Settings() {
           ))}
         </div>
       </section>
+
+      <GeneratorSettings />
 
       <section className="card">
         <h2 className="card-title">Modules</h2>

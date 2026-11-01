@@ -1,0 +1,134 @@
+"""Thin generation service. Studying never needs it; generating does.
+
+    uvicorn primer_server.app:app --port 8787
+"""
+
+from __future__ import annotations
+
+import os
+import secrets
+
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from . import jobs, pipeline
+from .extract import ExtractError, extract, render
+from .modules import MODULES
+
+ACCESS_TOKEN = os.environ.get("PRIMER_ACCESS_TOKEN", "")
+ORIGINS = [o.strip() for o in os.environ.get("PRIMER_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if o.strip()]
+MAX_UPLOAD = 40 * 1024 * 1024
+
+app = FastAPI(title="Primer generation service")
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+
+
+def provider_factory() -> pipeline.Provider:
+    from .provider.client import ModelProvider
+
+    return ModelProvider()
+
+
+def get_provider_factory():
+    return provider_factory
+
+
+def auth(authorization: str = Header(default="")) -> None:
+    # Without a token anyone who finds the URL could spend your API credit.
+    if not ACCESS_TOKEN:
+        return
+    if not secrets.compare_digest(authorization, f"Bearer {ACCESS_TOKEN}"):
+        raise HTTPException(401, "Wrong or missing access token. Set it in Primer's Settings.")
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"ok": True, "tokenRequired": bool(ACCESS_TOKEN), "modules": list(MODULES)}
+
+
+@app.post("/api/materials", dependencies=[Depends(auth)])
+async def upload(files: list[UploadFile] = File(...)) -> dict:
+    materials, errors = [], []
+    for f in files:
+        data = await f.read()
+        if len(data) > MAX_UPLOAD:
+            errors.append(f"{f.filename}: larger than 40 MB.")
+            continue
+        try:
+            materials.append(extract(f.filename or "file", data))
+        except ExtractError as e:
+            errors.append(str(e))
+    if not materials:
+        raise HTTPException(400, " ".join(errors) or "No files received.")
+    try:
+        text = render(materials)
+    except ExtractError as e:
+        raise HTTPException(400, str(e)) from e
+    mid = jobs.save_materials(materials)
+    return {
+        "materialsId": mid,
+        "files": [{"name": m.name, "chunks": len(m.chunks), "skipped": m.skipped, "hasCode": m.has_code} for m in materials],
+        "errors": errors,
+        "characters": len(text),
+    }
+
+
+class OutlineRequest(BaseModel):
+    materialsId: str
+    sessionId: str = "s1"
+
+
+@app.post("/api/outline", dependencies=[Depends(auth)])
+def outline(req: OutlineRequest, factory=Depends(get_provider_factory)) -> dict:
+    try:
+        materials = jobs.load_materials(req.materialsId)
+    except FileNotFoundError as e:
+        raise HTTPException(404, "Those materials aren't on the server any more. Upload them again.") from e
+    provider = factory()
+    try:
+        result = pipeline.propose_outline(provider, render(materials), any(m.has_code for m in materials), req.sessionId)
+    except Exception as e:
+        raise HTTPException(502, str(e)) from e
+    result["costUsd"] = round(provider.cost_usd, 4)
+    result["skipped"] = {m.name: m.skipped for m in materials if m.skipped}
+    return result
+
+
+class JobRequest(BaseModel):
+    materialsId: str
+    outline: dict
+    modules: list[str]
+
+
+@app.post("/api/jobs", dependencies=[Depends(auth)])
+def create_job(req: JobRequest, factory=Depends(get_provider_factory)) -> dict:
+    modules = ["core"] + [m for m in req.modules if m in MODULES and m != "core"]
+    lessons = req.outline.get("lessons") or []
+    if not lessons or any(not l.get("concepts") for l in lessons):
+        raise HTTPException(400, "Every lesson in the outline needs at least one concept.")
+    job = jobs.create_job(req.materialsId, req.outline, modules)
+    jobs.start(job["id"], factory)
+    return _public(jobs.load_job(job["id"]))
+
+
+@app.get("/api/jobs/{jid}", dependencies=[Depends(auth)])
+def get_job(jid: str) -> dict:
+    try:
+        return _public(jobs.load_job(jid))
+    except FileNotFoundError as e:
+        raise HTTPException(404, "Job not found.") from e
+
+
+@app.post("/api/jobs/{jid}/resume", dependencies=[Depends(auth)])
+def resume(jid: str, factory=Depends(get_provider_factory)) -> dict:
+    try:
+        jobs.load_job(jid)
+    except FileNotFoundError as e:
+        raise HTTPException(404, "Job not found.") from e
+    jobs.start(jid, factory)
+    return _public(jobs.load_job(jid))
+
+
+def _public(job: dict) -> dict:
+    return {k: job[k] for k in ("id", "status", "lessons", "log", "costUsd", "error", "session")}
