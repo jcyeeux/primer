@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import secrets
 
@@ -17,11 +18,32 @@ from .extract import ExtractError, extract, render
 from .modules import MODULES
 
 ACCESS_TOKEN = os.environ.get("PRIMER_ACCESS_TOKEN", "")
-ORIGINS = [o.strip() for o in os.environ.get("PRIMER_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if o.strip()]
+def _origin(value: str) -> str:
+    """Forgives common slips when pasting an address: quotes, spaces, a trailing slash, capitals, a path."""
+    v = value.strip().strip("'\"").strip().rstrip("/").lower()
+    if v and "://" not in v:
+        v = "https://" + v
+    scheme, _, rest = v.partition("://")
+    return f"{scheme}://{rest.split('/')[0]}" if rest else v
+
+
+ORIGINS = [_origin(o) for o in os.environ.get("PRIMER_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if _origin(o)]
+log = logging.getLogger("primer")
+logging.basicConfig(level=logging.INFO)
 MAX_UPLOAD = 40 * 1024 * 1024
 
 app = FastAPI(title="Primer generation service")
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+log.info("Accepting requests from: %s", ", ".join(ORIGINS))
+
+
+@app.middleware("http")
+async def explain_blocked_origin(request, call_next):
+    # Browsers hide the reason a cross-site request failed. Say it in the server log instead.
+    origin = request.headers.get("origin")
+    if origin and origin.lower().rstrip("/") not in ORIGINS:
+        log.warning("Blocked a request from %s. To allow it, set PRIMER_ALLOWED_ORIGINS=%s", origin, origin)
+    return await call_next(request)
 
 
 def provider_factory() -> pipeline.Provider:

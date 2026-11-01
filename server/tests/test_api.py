@@ -48,3 +48,11 @@ def test_unsupported_file_explains_itself(monkeypatch, data_dir):
 def test_home_says_it_is_running(monkeypatch, data_dir):
     c = client(monkeypatch, FakeProvider([]))
     assert c.get("/").json()["ok"] is True
+
+
+def test_allowed_origins_forgive_paste_slips():
+    from primer_server.app import _origin
+
+    assert _origin(' "https://Primer-JC.vercel.app/" ') == "https://primer-jc.vercel.app"
+    assert _origin("primer-jc.vercel.app/#/settings") == "https://primer-jc.vercel.app"
+    assert _origin("http://localhost:4173") == "http://localhost:4173"
