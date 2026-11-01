@@ -472,10 +472,10 @@
         "solution": "tool = \"Python\"\nprint(f\"I am learning {tool}\")",
         "tests": {
          "stdout": "I am learning Python",
-         "asserts": [
+         "requirements": [
           {
            "code": "tool == 'Python'",
-           "message": "Make a variable called tool that holds \"Python\"."
+           "message": "Store \"Python\" in a variable called `tool`"
           }
          ]
         }
@@ -638,10 +638,10 @@
         "solution": "skills = [\"python\", \"prompting\"]\nskills.append(\"agents\")\nprint(len(skills))",
         "tests": {
          "stdout": "3",
-         "asserts": [
+         "requirements": [
           {
            "code": "skills == ['python', 'prompting', 'agents']",
-           "message": "skills should end up as python, prompting, agents, in that order."
+           "message": "End with `skills` holding \"python\", \"prompting\", \"agents\" in that order"
           }
          ]
         }
@@ -827,10 +827,10 @@
         "solution": "role = \"tutor\"\nprint(f\"You are a helpful {role}.\")",
         "tests": {
          "stdout": "You are a helpful tutor.",
-         "asserts": [
+         "requirements": [
           {
            "code": "role == 'tutor'",
-           "message": "Make a variable called role that holds \"tutor\"."
+           "message": "Store \"tutor\" in a variable called `role`"
           }
          ]
         }

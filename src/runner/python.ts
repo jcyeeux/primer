@@ -8,7 +8,7 @@ export interface RunResult {
   truncated: boolean;
   error: PyError | null;
   /** stdoutOk is null when the exercise has no expected output. */
-  tests?: { failures: string[]; expectedStdout?: string | null; stdoutOk?: boolean | null; assertFailures?: string[] };
+  tests?: { failures: string[]; expectedStdout?: string | null; stdoutOk?: boolean | null; assertFailures?: string[]; requirements?: { message: string; ok: boolean }[] };
 }
 
 const TIMEOUT_MS = 5000;

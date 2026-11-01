@@ -23,6 +23,8 @@ export interface GradeResult {
   expected?: string;
   /** A different, also-valid approach (the model answer), shown for comparison. */
   alternative?: string;
+  /** Each stated pass criterion and whether it was met. */
+  criteria?: { label: string; ok: boolean }[];
 }
 
 export interface RendererProps<D = unknown, R = unknown> {

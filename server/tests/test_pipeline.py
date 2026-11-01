@@ -39,11 +39,22 @@ def test_python_verifier_catches_wrong_key_and_bad_imports():
 
 def test_fix_bug_starter_must_get_the_output_wrong():
     s = {"exerciseType": "fix-bug", "data": {"starter": 'print("ok")', "solution": 'print("ok")', "tests": {"stdout": "ok"}}}
-    assert any("already prints" in p for p in py.verify(s))
-    # Failing only an extra check isn't enough: the output is what learners are judged on.
+    assert any("nothing to do" in p for p in py.verify(s))
+    # Failing a hidden check isn't enough; failing a stated requirement is.
     s["data"]["starter"] = 'x = "1"\nprint("ok")'
     s["data"]["tests"]["asserts"] = [{"code": "isinstance(x, int)", "message": "x should be a number"}]
-    assert any("already prints" in p for p in py.verify(s))
+    assert any("nothing to do" in p for p in py.verify(s))
+    s["data"]["tests"] = {"stdout": "ok", "requirements": [{"code": "uses('int')", "message": "Convert x with int()"}]}
+    s["data"]["solution"] = 'x = int("1")\nprint("ok")'
+    assert py.verify(s) == []
+
+
+def test_stated_requirements_can_check_the_method():
+    tests = {"stdout": "58.5", "requirements": [{"code": "uses('float')", "message": "Convert price with float()"}]}
+    quotes_removed = runner.run("price = 19.5\nqty = 3\nprint(price * qty)", tests)["tests"]
+    assert quotes_removed["stdoutOk"] is True and quotes_removed["requirements"] == [{"message": "Convert price with float()", "ok": False}]
+    with_float = runner.run('price = float("19.5")\nprint(price * 3)', tests)["tests"]
+    assert with_float["failures"] == []
 
 
 def test_code_exercises_need_an_expected_output():
@@ -52,6 +63,7 @@ def test_code_exercises_need_an_expected_output():
 
 def test_runner_reports_output_and_asserts_separately():
     r = runner.run('price = "19.5"\nprint(19.5 * 2)', {"stdout": "39.0", "asserts": [{"code": "isinstance(price, float)", "message": "use float()"}]})
+    assert r["tests"]["requirements"] == []
     assert r["tests"]["stdoutOk"] is True and r["tests"]["assertFailures"] == ["use float()"]
 
 
@@ -149,3 +161,10 @@ def test_extract_python_scripts():
     m = extract.extract("funcs.py", long)
     assert len(m.chunks) == 3
     assert m.chunks[1].ref == "funcs.py lines 42-82"
+
+
+def test_uses_is_not_fooled_by_substrings():
+    t = {"stdout": "ok", "requirements": [{"code": "uses('int')", "message": "Use int()"}]}
+    assert runner.run('print("ok")', t)["tests"]["requirements"][0]["ok"] is False
+    assert runner.run('n = int("1")\nprint("ok")', t)["tests"]["requirements"][0]["ok"] is True
+    assert runner.run('import math\nprint("ok" if math.floor(1.5) else "")', {"stdout": "ok", "requirements": [{"code": "uses('floor')", "message": "m"}]})["tests"]["requirements"][0]["ok"] is True

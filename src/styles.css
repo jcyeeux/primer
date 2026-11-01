@@ -2214,3 +2214,54 @@ button:disabled {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Pass criteria: stated before answering, ticked off after checking. */
+.criteria {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.criteria ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.criteria li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.criteria pre {
+  margin: 4px 0 0;
+  font: 0.85rem/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+.crit-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.criteria li[data-ok='true'] .crit-mark {
+  background: var(--good);
+  border-color: var(--good);
+  color: #fff;
+}
+.criteria li[data-ok='false'] .crit-mark {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}

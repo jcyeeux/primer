@@ -96,8 +96,10 @@ Exercise data
 - fill: { "text": "with ___ blanks", "answers": [[accepted, ...], ...] }   - flashcard: { "front", "back" }
 - tap-fill: { "code": "with ___ slots", "tokens": [...], "answer": [token per slot] }
 - reorder: { "lines": [in correct order] }     - predict: { "code", "options", "answer" }
-- fix-bug / write: { "starter", "solution", "tests": { "stdout", "asserts"?: [{ "code", "message" }] } }
-  The printed output is how answers are judged: "stdout" is required. Asserts only check final values, never the method.
+- fix-bug / write: { "starter", "solution", "tests": { "stdout", "requirements"?: [{ "code", "message" }] } }
+  The learner sees a "To pass" list: the expected output plus each requirement's message, and only these count.
+  "stdout" is required. Add a requirement only when a method is the point; write the message as an instruction
+  ("Convert price with float()"). Its code runs after the learner's code; uses("float") checks for a call.
 
 Modules
 ${types}`;

@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { ExerciseModule, ExerciseType, GradeResult, RendererProps } from '../../core/module';
+import { inline } from '../../ui/Rich';
 import type { CodeTests, ExerciseScreen } from '../../core/types';
 import { OrderRenderer, choiceStates, validateChoice, type ChoiceData } from '../core-pack';
 import { CodeBlock, CodeEditor, OutputPanel, useRunState } from '../../ui/Code';
@@ -43,18 +44,60 @@ async function gradeCode(code: string, tests: CodeTests, solution: string): Prom
     };
   }
   const t = result.tests;
-  // The output is the source of truth. When the exercise defines one, matching it is
-  // correct, whatever route the code took; the model answer is offered for comparison.
+  const reqs = t?.requirements ?? [];
+  const missed = reqs.filter((r) => !r.ok);
+  const criteria = [
+    ...(t?.expectedStdout != null ? [{ label: OUTPUT_CRITERION, ok: !!t.stdoutOk }] : []),
+    ...reqs.map((r) => ({ label: r.message, ok: r.ok })),
+  ];
+  // The output is the source of truth, plus any requirement the exercise states up front.
+  // Hidden asserts never fail a matching output.
   if (t?.expectedStdout != null) {
-    if (t.stdoutOk) {
+    if (t.stdoutOk && missed.length === 0) {
       const different = (t.assertFailures?.length ?? 0) > 0 || normalizeCode(code) !== normalizeCode(solution);
-      return { correct: true, output: result.stdout, alternative: different ? solution : undefined };
+      return { correct: true, output: result.stdout, criteria, alternative: different ? solution : undefined };
     }
-    return { correct: false, output: result.stdout, expected: t.expectedStdout, feedback: "The output doesn't match yet." };
+    if (!t.stdoutOk) return { correct: false, output: result.stdout, expected: t.expectedStdout, criteria, feedback: "The output doesn't match yet." };
+    return { correct: false, criteria, feedback: 'Right output. Now meet the rest of the checklist.' };
   }
-  // No expected output: the checks on final values are all there is.
   const failures = t?.failures ?? [];
-  return { correct: failures.length === 0, output: result.stdout, feedback: failures[0] };
+  return { correct: failures.length === 0, output: result.stdout, criteria: criteria.length ? criteria : undefined, feedback: failures[0] };
+}
+
+export const OUTPUT_CRITERION = '__output__';
+
+/** The pass criteria, stated before the learner answers and ticked off after. */
+export function Criteria({ tests, result }: { tests: CodeTests; result: GradeResult | null }) {
+  const items = [
+    ...(tests.stdout != null ? [{ label: OUTPUT_CRITERION }] : []),
+    ...(tests.requirements ?? []).map((r) => ({ label: r.message })),
+  ];
+  if (!items.length) return null;
+  const state = (label: string) => result?.criteria?.find((c) => c.label === label)?.ok;
+  return (
+    <div className="criteria">
+      <span className="output-label">To pass</span>
+      <ul>
+        {items.map(({ label }) => {
+          const ok = state(label);
+          return (
+            <li key={label} data-ok={ok === undefined ? undefined : String(ok)}>
+              <span className="crit-mark" aria-label={ok === undefined ? undefined : ok ? 'Met' : 'Not met'}>{ok === undefined ? '' : ok ? '✓' : '✕'}</span>
+              {label === OUTPUT_CRITERION ? (
+                tests.stdout!.includes('\n') ? (
+                  <span>Print exactly:<pre>{tests.stdout}</pre></span>
+                ) : (
+                  <span>Print <code className="inline-code">{tests.stdout}</code></span>
+                )
+              ) : (
+                <span>{inline(label)}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 /* ---------- Shared editor screen for fix-the-bug and type-it-yourself ---------- */
@@ -65,7 +108,7 @@ interface CodeData {
   tests: CodeTests;
 }
 
-function CodeRenderer({ screen, response, onChange, locked }: RendererProps<CodeData, string>) {
+function CodeRenderer({ screen, response, onChange, locked, result }: RendererProps<CodeData, string>) {
   const [run, setRun] = useRunState();
   const status = useRunnerStatus();
   const code = response ?? screen.data.starter ?? '';
@@ -83,6 +126,8 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
   }
 
   return (
+    <>
+    <Criteria tests={screen.data.tests} result={result} />
     <SidePanel title="Your code">
     <div className="code-exercise">
       <CodeEditor value={code} onChange={onChange} readOnly={locked} minLines={8} />
@@ -99,6 +144,7 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
       <OutputPanel {...run} />
     </div>
     </SidePanel>
+    </>
   );
 }
 
@@ -120,7 +166,8 @@ function validateCode(d: any, needsStarter: boolean): string[] {
   const p: string[] = [];
   if (typeof d?.solution !== 'string') p.push('needs a solution.');
   if (needsStarter && typeof d?.starter !== 'string') p.push('needs starter code with the bug.');
-  if (!d?.tests || (d.tests.stdout === undefined && !d.tests.asserts?.length)) p.push('needs hidden tests (stdout or asserts).');
+  if (!d?.tests || (d.tests.stdout === undefined && !d.tests.asserts?.length && !d.tests.requirements?.length)) p.push('needs tests (an expected stdout).');
+  if ((d?.tests?.requirements ?? []).some((r: any) => !r?.code || !r?.message)) p.push('every requirement needs code and a message.');
   return p;
 }
 
@@ -293,7 +340,7 @@ export const pythonModule: ExerciseModule = {
   types: { 'tap-fill': tapFill, reorder, predict, 'fix-bug': fixBug, write } as Record<string, ExerciseType>,
   Playground: PythonPlayground,
   guidance: `Order exercises from recognition to production within a lesson: tap-fill, reorder, predict, then fix-bug and write.
-The printed output is the source of truth: every code exercise needs an expected stdout, and matching it is correct whatever the approach. Asserts only check final values, never the method.
+The printed output is the source of truth: every code exercise needs an expected stdout. If the lesson is about a specific method, state it as a requirement: it's shown as a pass criterion before the learner answers. Hidden asserts never fail a matching output.
 Every predict answer key is produced by running the code. Fix-bug starter code must fail its tests; the solution must pass.
 Only use the Python standard library. Never call input(), the network or an LLM API: use a recorded sample response, labelled as such.`,
 };

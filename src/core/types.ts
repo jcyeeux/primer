@@ -79,6 +79,12 @@ export type Screen = ConceptScreen | ExerciseScreen;
 export interface CodeTests {
   /** Expected printed output (compared line by line, ignoring trailing spaces). */
   stdout?: string;
-  /** Python expressions evaluated after the learner's code; each must be truthy. */
+  /** Hidden checks on final values. Secondary: they never fail a matching output. */
   asserts?: { code: string; message: string }[];
+  /**
+   * Stated pass criteria, shown to the learner before they answer. Always graded.
+   * `code` is a Python expression run after the learner's code. `uses("float")` checks
+   * the method: true when their code calls float().
+   */
+  requirements?: { code: string; message: string }[];
 }

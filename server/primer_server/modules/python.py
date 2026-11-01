@@ -15,12 +15,13 @@ GUIDANCE = """Exercise types and their data_json shapes. Order them from recogni
 - "reorder": {"lines": ["line 1", "line 2", ...]}  (in the correct order; keep indentation inside each line)
 - "predict": {"code": "short program", "options": [{"text": "exact printed output", "why": "..."}], "answer": <index>}
   The right option must be exactly what the code prints. It will be checked by running it.
-- "fix-bug": {"starter": "code with one realistic beginner bug", "solution": "fixed code", "tests": {"stdout": "exact expected output", "asserts": [{"code": "python expression", "message": "plain-language hint"}]}}
+- "fix-bug": {"starter": "code with one realistic beginner bug", "solution": "fixed code", "tests": {"stdout": "exact expected output", "requirements": [{"code": "python expression", "message": "instruction shown to the learner"}]}}
 - "write": {"starter": "optional scaffold, may be empty", "solution": "model answer", "tests": {...same as fix-bug}}
-The printed output is the source of truth: a learner whose output matches is correct, whatever approach they took.
-- Every fix-bug and write exercise must have "stdout", and the prompt must say what the program should print.
-- "asserts" are optional. Use them only to check final results the prompt asks for by name (e.g. a variable's final value). Never check how it was done: no checks on types, intermediate variables, or which functions were used.
-- A fix-bug starter must print the wrong output or stop with an error. Every solution must pass all its tests.
+The learner sees a "To pass" checklist before answering: the expected output, plus each requirement's message. Only these count.
+- Every fix-bug and write exercise must have "stdout".
+- Add a requirement only when the exercise is meant to practise a specific method or name. Write its message as a short instruction ("Convert price with float()", "Store the list in a variable called skills"). The code is evaluated after the learner's code. To check the method, use uses("float"), which is True when the code calls float(...) or x.float(...). Check final values with plain expressions, e.g. price == 19.5.
+- Don't add checks the learner can't see. If any approach that prints the right output is fine, use no requirements.
+- A fix-bug starter must print the wrong output, or fail a requirement, or stop with an error. Every solution must pass all its tests.
 Use only the Python standard library. Never use input(), files, the network, or real LLM/API calls:
 when the materials call an API, show a recorded sample response in a variable and say it's a sample."""
 
@@ -58,6 +59,10 @@ def validate(etype: str, d: dict) -> list[str]:
         tests = d.get("tests") or {}
         if tests.get("stdout") is None:
             p.append('needs tests.stdout: the exact expected output (output is how answers are judged)')
+        if any(not r.get("code") or not r.get("message") for r in tests.get("requirements") or []):
+            p.append("every requirement needs code and a message")
+        if tests.get("asserts"):
+            p.append('use "requirements" (shown to the learner) instead of hidden "asserts"')
         return p
     return [f'unknown exercise type "{etype}" for the python module']
 
@@ -100,9 +105,10 @@ def verify(screen: dict) -> list[str]:
         starter = d.get("starter") or ""
         if t == "fix-bug" or starter.strip():
             r = runner.run(starter, d["tests"])
-            # Learners are judged on output, so the starter must get the output wrong.
-            if not r["error"] and r["tests"]["stdoutOk"] is not False:
-                p.append("the starter code already prints the expected output, so there is nothing to fix")
+            # Learners are judged on output and stated requirements only, so the starter must miss one.
+            missed = r["error"] or r["tests"]["stdoutOk"] is False or any(not q["ok"] for q in r["tests"]["requirements"])
+            if not missed:
+                p.append("the starter code already meets every pass criterion, so there is nothing to do")
         return p
     if t == "tap-fill":
         it = iter(d["answer"])

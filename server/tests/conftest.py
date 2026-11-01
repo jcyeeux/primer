@@ -38,7 +38,7 @@ LESSON_BAD = {"screens": [concept("List", "A **list** keeps values in order.", "
 LESSON_FIXED = {"screens": [concept("List", "A **list** keeps values in order.", "items = [1, 2]\nprint(items)"), PREDICT_RIGHT, CHOICE]}
 PROJECT = {"screens": [
     concept("Shopping list", "Build a list step by step."),
-    ex("Shopping list", "python", "write", {"starter": "", "solution": 'items = []\nitems.append("tea")\nprint(items)', "tests": {"stdout": "['tea']", "asserts": [{"code": "items == ['tea']", "message": "items should hold tea"}]}}),
+    ex("Shopping list", "python", "write", {"starter": "", "solution": 'items = []\nitems.append("tea")\nprint(items)', "tests": {"stdout": "['tea']", "requirements": [{"code": "items == ['tea']", "message": "Store the list in a variable called items"}]}}),
 ]}
 
 
