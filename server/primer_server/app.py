@@ -42,6 +42,11 @@ def auth(authorization: str = Header(default="")) -> None:
         raise HTTPException(401, "Wrong or missing access token. Set it in Primer's Settings.")
 
 
+@app.get("/")
+def home() -> dict:
+    return {"ok": True, "service": "Primer lesson generator", "health": "/api/health"}
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True, "tokenRequired": bool(ACCESS_TOKEN), "modules": list(MODULES)}

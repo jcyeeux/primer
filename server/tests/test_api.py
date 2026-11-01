@@ -43,3 +43,8 @@ def test_unsupported_file_explains_itself(monkeypatch, data_dir):
     c = client(monkeypatch, FakeProvider([]))
     r = c.post("/api/materials", files=[("files", ("deck.pptx", b"x", "application/octet-stream"))])
     assert r.status_code == 400 and "PDF" in r.json()["detail"]
+
+
+def test_home_says_it_is_running(monkeypatch, data_dir):
+    c = client(monkeypatch, FakeProvider([]))
+    assert c.get("/").json()["ok"] is True
