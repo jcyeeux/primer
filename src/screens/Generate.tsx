@@ -51,7 +51,7 @@ export function Generate({ files, onReset }: { files: File[] | null; onReset: ()
         <h2 className="card-title">{step.kind === 'uploading' ? 'Reading your materials' : 'Planning the lessons'}</h2>
         <div className="row gap-s muted small">
           <span className="spinner" aria-hidden />
-          {step.kind === 'uploading' ? step.names.join(', ') : 'Proposing lessons and concepts. This takes about a minute.'}
+          {step.kind === 'uploading' ? step.names.join(', ') : 'Takes about a minute.'}
         </div>
       </section>
     );
@@ -116,18 +116,18 @@ function OutlineReview({ upload, initial, onApprove, onCancel }: { upload: Uploa
 
       {outline.conflicts.length > 0 && (
         <div className="callout">
-          <strong>Things in your materials that look wrong or out of date</strong>
+          <strong>Possible errors in your materials</strong>
           <ul className="plain-list">
             {outline.conflicts.map((c, i) => (
               <li key={i}>{c}</li>
             ))}
           </ul>
-          <p className="small">Lessons will follow the materials. Check these with your course.</p>
+          <p className="small">Lessons follow your materials as written.</p>
         </div>
       )}
       {(skipped.length > 0 || upload.errors.length > 0) && (
         <p className="muted small">
-          {skipped.map(([f, pages]) => `Skipped ${pages.join(', ')} of ${f} (no readable text). `).join('')}
+          {skipped.map(([f, pages]) => `Skipped ${pages.join(', ')} in ${f}: no text found. `).join('')}
           {upload.errors.join(' ')}
         </p>
       )}
@@ -151,7 +151,7 @@ function OutlineReview({ upload, initial, onApprove, onCancel }: { upload: Uploa
                 </li>
               ))}
             </ul>
-            {l.concepts.length === 0 && <small className="bad-text">Needs at least one concept, or remove the lesson.</small>}
+            {l.concepts.length === 0 && <small className="bad-text">No concepts left. Remove this lesson.</small>}
           </li>
         ))}
       </ol>
@@ -175,10 +175,7 @@ function OutlineReview({ upload, initial, onApprove, onCancel }: { upload: Uploa
         ))}
       </div>
 
-      <p className="muted small">
-        Lessons are written from your materials, and every code answer is run to check it before you see it.
-        {initial.costUsd ? ` Planning cost about $${initial.costUsd.toFixed(2)}.` : ''}
-      </p>
+      {initial.costUsd > 0 && <p className="muted small">Planning cost ${initial.costUsd.toFixed(2)}.</p>}
       <div className="row gap-s">
         <button className="btn ghost pressable" onClick={onCancel}>Cancel</button>
         <button
@@ -269,17 +266,17 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
               {l.state === 'done' ? <CheckIcon width={14} height={14} strokeWidth={2.6} /> : l.state === 'drafting' ? <span className="spinner small-spin" /> : null}
             </span>
             <span>{l.title}</span>
-            <small className="muted">{l.state === 'drafting' ? 'Writing and checking' : l.state === 'dropped' ? 'Nothing passed the checks' : l.state === 'done' ? 'Verified' : ''}</small>
+            <small className="muted">{l.state === 'drafting' ? 'Writing' : l.state === 'dropped' ? 'Failed checks' : l.state === 'done' ? 'Verified' : ''}</small>
           </li>
         ))}
       </ul>
       {job && job.log.length > 0 && (
         <details className="brief">
-          <summary>What the checks found ({job.log.length})</summary>
+          <summary>Check log ({job.log.length})</summary>
           <pre>{job.log.join('\n')}</pre>
         </details>
       )}
-      {job && <p className="muted small">Cost so far: about ${job.costUsd.toFixed(2)}. You can leave this screen; it keeps going.</p>}
+      {job && <p className="muted small">${job.costUsd.toFixed(2)} so far · Keeps running if you leave</p>}
 
       {job?.status === 'failed' && (
         <>
@@ -294,11 +291,11 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
       )}
 
       {job?.status === 'done' && !checked && (
-        <p className="row gap-s muted small"><span className="spinner" aria-hidden /> Running every code answer once more on this device…</p>
+        <p className="row gap-s muted small"><span className="spinner" aria-hidden /> Checking code answers on this device…</p>
       )}
       {checked && checked.problems.length > 0 && (
         <div className="problems">
-          <strong>{checked.problems.length} problem{checked.problems.length === 1 ? '' : 's'} found, so this wasn't added</strong>
+          <strong>{checked.problems.length} problem{checked.problems.length === 1 ? '' : 's'} found. Not added.</strong>
           <ul>
             {checked.problems.slice(0, 8).map((p, i) => (
               <li key={i}>{p}</li>
@@ -308,7 +305,7 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
       )}
       {checked && checked.problems.length === 0 && (
         <>
-          <p className="ok-note">Every exercise passed its checks.</p>
+          <p className="ok-note">All checks passed.</p>
           <label className="field">
             <span>Add to</span>
             <select value={target} onChange={(e) => setTarget(e.target.value)}>
@@ -328,7 +325,7 @@ function JobProgress({ jobId, onFinished }: { jobId: string; onFinished: () => v
 export function GeneratorNotice() {
   return (
     <p className="callout">
-      To turn PDFs, notes and notebooks into lessons, connect the lesson generator in <a href={href('settings')}>Settings</a>. Until then, you can add a lesson file (.json).
+      Connect the lesson generator in <a href={href('settings')}>Settings</a> to turn these into lessons.
     </p>
   );
 }

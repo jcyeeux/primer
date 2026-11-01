@@ -23,21 +23,20 @@ export function Review() {
     <div className="page">
       <header className="page-head">
         <h1>Review</h1>
-        <p className="muted">Each idea comes back just before you'd forget it. You get a fresh exercise each time, not the same one.</p>
       </header>
 
       <section className="suggest">
         {due.length ? (
           <>
             <h2>{due.length} {due.length === 1 ? 'idea is' : 'ideas are'} due</h2>
-            <p className="muted">{due.length === DAILY_REVIEW_CAP ? `Capped at ${DAILY_REVIEW_CAP} a day so it never piles up.` : 'Takes a few minutes.'}</p>
+            {due.length === DAILY_REVIEW_CAP && <p className="muted">{DAILY_REVIEW_CAP} max per day.</p>}
             <button className="btn primary block pressable" onClick={start}>Start review</button>
           </>
         ) : (
           <>
             <h2>Nothing due</h2>
             <p className="muted">
-              {nextDate ? `Next review: ${parseDay(nextDate).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}.` : 'Finish a lesson and its ideas will start showing up here.'}
+              {nextDate ? `Next review: ${parseDay(nextDate).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}.` : 'Finish a lesson to start reviewing.'}
             </p>
           </>
         )}
@@ -45,7 +44,7 @@ export function Review() {
 
       {tracked.length > 0 && (
         <section>
-          <h2 className="section-title">How well you know each idea</h2>
+          <h2 className="section-title">Mastery</h2>
           <ul className="mastery-list">
             {tracked.map((c) => {
               const m = s.concepts[c.id];

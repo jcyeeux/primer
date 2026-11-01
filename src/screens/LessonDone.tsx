@@ -57,8 +57,7 @@ export function LessonDone({ run }: { run: Run }) {
 
       {struggled.length > 0 && (
         <div className="card soft">
-          <h2 className="card-title">Coming back in your review</h2>
-          <p className="muted small">These tripped you up, so they'll show up again tomorrow.</p>
+          <h2 className="card-title">Review tomorrow</h2>
           <ul className="chips">
             {struggled.map((c) => (
               <li key={c} className="chip">{conceptName(c)}</li>

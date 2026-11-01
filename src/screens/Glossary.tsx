@@ -21,11 +21,10 @@ export function Glossary() {
     <div className="page">
       <header className="page-head">
         <h1>Glossary</h1>
-        <p className="muted">Every term you've met so far, in plain words.</p>
       </header>
       <input className="search" type="search" placeholder="Search terms" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search terms" />
       {terms.length === 0 ? (
-        <p className="empty">{q ? 'No terms match that.' : 'Terms appear here as soon as a lesson introduces them.'}</p>
+        <p className="empty">{q ? 'No matches.' : 'Start a lesson to collect terms.'}</p>
       ) : (
         <dl className="glossary">
           {terms.map((c) => {
@@ -44,7 +43,7 @@ export function Glossary() {
           })}
         </dl>
       )}
-      <p className="muted small">{terms.length} of {total} terms in this course unlocked.</p>
+      <p className="muted small">{terms.length} of {total} terms</p>
     </div>
   );
 }

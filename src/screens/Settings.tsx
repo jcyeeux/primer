@@ -19,7 +19,6 @@ export function Settings() {
 
       <section className="card">
         <h2 className="card-title">Daily goal</h2>
-        <p className="muted small">Optional. Short sessions still count, whatever you pick.</p>
         <div className="segmented" role="radiogroup" aria-label="Daily XP goal">
           {GOALS.map((g) => (
             <button key={String(g)} role="radio" aria-checked={s.dailyGoal === g} className="seg pressable" data-on={s.dailyGoal === g} onClick={() => s.setDailyGoal(g)}>
@@ -33,7 +32,7 @@ export function Settings() {
 
       <section className="card">
         <h2 className="card-title">Modules</h2>
-        <p className="muted small">Switching a module off hides its exercises. Nothing is deleted and your progress is kept.</p>
+        <p className="muted small">Turning a module off hides its exercises and keeps your progress.</p>
         {courses.map((c) => (
           <div key={c.id} className="module-group">
             <strong className="small">{c.title}</strong>
@@ -61,7 +60,7 @@ export function Settings() {
       <section className="card">
         <h2 className="card-title">Flagged exercises</h2>
         {s.flags.length === 0 ? (
-          <p className="muted small">Nothing flagged. If an exercise ever looks wrong, tap the flag after checking it.</p>
+          <p className="muted small">Nothing flagged.</p>
         ) : (
           <ul className="flag-list">
             {s.flags.map((f) => {
@@ -82,7 +81,7 @@ export function Settings() {
 
       <section className="card">
         <h2 className="card-title">Your data</h2>
-        <p className="muted small">Progress is saved on this device only. Your files never leave it.</p>
+        <p className="muted small">This device stores your progress.</p>
         <HoldButton onConfirm={s.resetProgress}>Hold to reset progress</HoldButton>
       </section>
     </div>

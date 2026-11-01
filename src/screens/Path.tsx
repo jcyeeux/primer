@@ -48,7 +48,7 @@ export function Path() {
                       <span className="node-body">
                         <strong>{lesson.title}</strong>
                         <small>
-                          {state === 'active' && run ? `In progress · ${Math.round((run.index / run.queue.length) * 100)}%` : state === 'done' ? 'Done · tap to replay' : lesson.summary}
+                          {state === 'active' && run ? `In progress · ${Math.round((run.index / run.queue.length) * 100)}%` : state === 'done' ? 'Done' : lesson.summary}
                         </small>
                       </span>
                     </button>

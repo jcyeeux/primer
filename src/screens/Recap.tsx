@@ -48,10 +48,9 @@ export function Recap({ courseId, sessionId }: { courseId: string; sessionId: st
                 <li key={c.id} className="chip">{c.name}</li>
               ))}
             </ul>
-            <p className="muted small">These are in your review queue, so they'll keep coming back until they stick.</p>
           </>
         ) : (
-          <p className="muted">Nothing. You got every idea on the first or second try.</p>
+          <p className="muted">None.</p>
         )}
       </section>
 
@@ -60,9 +59,9 @@ export function Recap({ courseId, sessionId }: { courseId: string; sessionId: st
           <h2 className="card-title">Your mini project</h2>
           <p className="muted small">{project.title.replace(/^Mini project:\s*/i, '')}</p>
           {projectCode ? (
-            <CodeBlock code={'# Your final, working code\n' + projectCode} />
+            <CodeBlock code={projectCode} />
           ) : (
-            <p className="muted">Finish the mini project to see your code here.</p>
+            <p className="muted">Finish the mini project to see your code.</p>
           )}
         </section>
       )}

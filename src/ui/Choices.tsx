@@ -69,7 +69,7 @@ export function SequenceBuilder({
             </button>
           </li>
         ))}
-        {order.length === 0 && <li className="sequence-empty">Tap the items below in the right order</li>}
+        {order.length === 0 && <li className="sequence-empty">Tap items in order</li>}
       </ol>
       <div className="sequence-bank" aria-label="Items to place">
         {remaining.map((idx) => (

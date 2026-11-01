@@ -6,7 +6,7 @@ import { PlayIcon, RunnerBadge, useRunnerStatus } from '../modules/python';
 import { go } from '../ui/router';
 
 const KEY = 'primer-playground';
-const DEFAULT = '# Try anything here. Nothing you do can break the lesson.\nname = "JC"\nfor i in range(3):\n    print(f"Hello {name}, round {i + 1}")\n';
+const DEFAULT = 'name = "JC"\nfor i in range(3):\n    print(f"Hello {name}, round {i + 1}")\n';
 
 const readSaved = () => {
   try {
@@ -44,7 +44,7 @@ export function Playground() {
   async function onRun() {
     setRun({ running: true });
     const r = await python.run(code);
-    if (!r) return setRun({ running: false, error: { plain: "Python couldn't load on this device. Check your connection and reload once; after that it works offline.", raw: 'Runner unavailable' } });
+    if (!r) return setRun({ running: false, error: { plain: "Python didn't load. Reconnect and reload once; then it works offline.", raw: 'Runner unavailable' } });
     setRun({ running: false, output: r.stdout, truncated: r.truncated, error: r.error ? { plain: explainError(r.error), raw: `${r.error.type}: ${r.error.message}` } : undefined });
   }
 
@@ -52,7 +52,6 @@ export function Playground() {
     <div className="page">
       <header className="page-head">
         <h1>Playground</h1>
-        <p className="muted">Write and run any Python. Runs on your device, stops after 5 seconds.</p>
       </header>
       <CodeEditor value={code} onChange={setCode} minLines={8} label="Playground code" />
       <div className="run-row">

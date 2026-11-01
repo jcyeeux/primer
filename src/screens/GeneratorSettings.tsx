@@ -16,9 +16,9 @@ export function GeneratorSettings() {
     setStatus(null);
     try {
       const h = await generator.health(cfg);
-      if (h.tokenRequired && !cfg.token) throw new GeneratorError('This generator needs an access token.');
+      if (h.tokenRequired && !cfg.token) throw new GeneratorError('Enter the access token.');
       setGenerator(cfg);
-      setStatus({ ok: true, text: 'Connected and saved.' });
+      setStatus({ ok: true, text: 'Connected.' });
     } catch (e) {
       setStatus({ ok: false, text: e instanceof GeneratorError ? e.message : "Couldn't connect." });
     } finally {
@@ -29,7 +29,7 @@ export function GeneratorSettings() {
   return (
     <section className="card">
       <h2 className="card-title">Lesson generator</h2>
-      <p className="muted small">The service that turns your materials into lessons. It holds the API key, so the key never touches this device. Studying works without it.</p>
+      <p className="muted small">Turns your materials into lessons.</p>
       <label className="field">
         <span>Address</span>
         <input className="text-input" type="url" inputMode="url" placeholder="https://primer-generator.example.com" value={url} onChange={(e) => setUrl(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />

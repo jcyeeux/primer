@@ -52,7 +52,7 @@ export function Player({ runId }: { runId: string }) {
         )
       ) : (
         <div className="page center">
-          <p>This screen isn't available any more. It may have been regenerated.</p>
+          <p>This screen no longer exists.</p>
           <button className="btn primary pressable" onClick={() => advance(run.id)}>Skip it</button>
         </div>
       )}
@@ -90,14 +90,14 @@ function ConceptView({ screen, onNext, pythonCourse }: { screen: ConceptScreen; 
             <CodeBlock code={screen.code} />
             {pythonCourse && (
               <button className="btn ghost small pressable" onClick={() => openInPlayground(screen.code!)}>
-                <CodeIcon width={16} height={16} /> Try it in the playground
+                <CodeIcon width={16} height={16} /> Try it
               </button>
             )}
           </div>
         )}
         {screen.caveat && (
           <aside className="callout">
-            <strong>Where this picture breaks down</strong>
+            <strong>Where this breaks down</strong>
             <p>{inline(screen.caveat)}</p>
           </aside>
         )}
@@ -256,7 +256,7 @@ function FeedbackSheet({
           {r.feedback && <p className="feedback-why">{inline(r.feedback)}</p>}
           {r.error && <OutputPanel error={r.error} output={r.output} />}
           {!r.error && r.output !== undefined && !r.correct && <OutputPanel output={r.output} />}
-          {r.fallback && <p className="feedback-note">Python couldn't load, so your code was checked against the model answer instead of being run.</p>}
+          {r.fallback && <p className="feedback-note">Python didn't load, so this was checked against the model answer.</p>}
           {revealed && answer && (
             <div className="answer">
               <span className="eyebrow">Answer</span>
@@ -264,7 +264,7 @@ function FeedbackSheet({
             </div>
           )}
           {(r.correct || revealed) && <p className="feedback-explain">{inline(explanation)}</p>}
-          {willReturn && <p className="feedback-note">This one comes back at the end of the lesson, so you can lock it in.</p>}
+          {willReturn && <p className="feedback-note">You'll see this again at the end of the lesson.</p>}
           <button className="btn block pressable" data-tone={verdict} onClick={onPrimary} tabIndex={open ? 0 : -1}>
             {primaryLabel}
           </button>

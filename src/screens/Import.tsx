@@ -35,7 +35,7 @@ export function Import() {
     try {
       result = checkImport(JSON.parse(await file.text()), file.name.replace(/\.json$/, ''));
     } catch {
-      setNote("That file isn't valid JSON, so it couldn't be read.");
+      setNote("This file isn't valid JSON.");
       return;
     }
     setCheck(result);
@@ -73,13 +73,12 @@ export function Import() {
     <div className="page">
       <header className="page-head">
         <h1>Add materials</h1>
-        <p className="muted">Add a session's materials. You check the proposed outline before any lessons are written, and nothing is saved until you approve.</p>
       </header>
 
       <label className="dropzone pressable" data-dragging={dragging} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <UploadIcon width={28} height={28} />
-        <strong>Drop a file or tap to choose</strong>
-        <small className="muted">PDF (slides exported as PDF too), .md, .txt and .ipynb. Or a lesson file (.json).</small>
+        <strong>Drop files or tap to choose</strong>
+        <small className="muted">PDF, .md, .txt, .ipynb or a .json lesson file</small>
         <input
           type="file"
           multiple
@@ -119,7 +118,7 @@ export function Import() {
             </div>
           ))}
           {verifying ? (
-            <p className="muted small">Running every code answer to check it… {verifying.done}/{verifying.total}</p>
+            <p className="muted small">Checking code answers… {verifying.done}/{verifying.total}</p>
           ) : check.problems.length > 0 ? (
             <div className="problems">
               <strong>{check.problems.length} {check.problems.length === 1 ? 'problem needs' : 'problems need'} fixing before this can be used</strong>
@@ -131,7 +130,7 @@ export function Import() {
             </div>
           ) : (
             <p className="ok-note">
-              {codeCheck === 'passed' ? 'Every exercise passed its checks, and every code answer was run and confirmed.' : codeCheck === 'skipped' ? "Exercises passed their checks. Python couldn't load, so code answers weren't run yet." : 'Every exercise passed its checks.'}
+              {codeCheck === 'skipped' ? "Checks passed. Python didn't load, so code answers weren't run." : 'All checks passed.'}
             </p>
           )}
           <div className="row gap-s">
@@ -152,8 +151,8 @@ export function Import() {
 
       {!generatorUrl && <section className="card soft">
         <h2 className="card-title">No generator connected?</h2>
-        <p className="muted small">Copy this brief into a chat with your course materials attached. It describes exactly the file Primer expects. Before you approve, every code answer in it is run here to confirm it's right.</p>
-        <button className="btn secondary small pressable" onClick={copyBrief}>{copied ? 'Copied' : 'Copy the brief'}</button>
+        <p className="muted small">Paste this brief into a chat with your materials attached to get a lesson file.</p>
+        <button className="btn secondary small pressable" onClick={copyBrief}>{copied ? 'Copied' : 'Copy brief'}</button>
         <details className="brief">
           <summary>Show the brief</summary>
           <pre>{generatorBrief()}</pre>

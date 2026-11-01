@@ -88,16 +88,12 @@ export function Home() {
           <span className="stat-label">Lessons</span>
         </div>
       </div>
-      <p className="muted small rest-note">
-        {REST_DAYS_PER_WEEK - restUsedThisWeek} free rest {REST_DAYS_PER_WEEK - restUsedThisWeek === 1 ? 'day' : 'days'} left this week. Missing a day won't break your streak.
-      </p>
 
       <section className="suggest" aria-label="Suggested next step">
         <span className="eyebrow">Up next</span>
         {action.kind === 'review' && (
           <>
             <h2>Review {action.count} {action.count === 1 ? 'idea' : 'ideas'}</h2>
-            <p className="muted">They're due today. A quick round now makes them stick.</p>
             <button className="btn primary block pressable" onClick={startReview}>Start review <ArrowIcon width={18} height={18} /></button>
           </>
         )}
@@ -105,7 +101,6 @@ export function Home() {
           <>
             <h2>{action.title}</h2>
             <div className="mini-progress"><div style={{ transform: `scaleX(${Math.max(0.04, action.progress)})` }} /></div>
-            <p className="muted">Pick up right where you left off.</p>
             <button className="btn primary block pressable" onClick={() => go(`play/${action.lessonId}`)}>Continue lesson <ArrowIcon width={18} height={18} /></button>
           </>
         )}
@@ -114,20 +109,18 @@ export function Home() {
             <h2>{action.title}</h2>
             <p className="muted">{action.summary}</p>
             <button className="btn primary block pressable" onClick={() => startLesson(action.lessonId)}>Start lesson <ArrowIcon width={18} height={18} /></button>
-            {action.warmup && <button className="btn ghost block pressable" onClick={startWarmup}>Warm up first (3 quick items)</button>}
+            {action.warmup && <button className="btn ghost block pressable" onClick={startWarmup}>Warm up first</button>}
           </>
         )}
         {action.kind === 'warmup' && (
           <>
-            <h2>You've finished every lesson</h2>
-            <p className="muted">Nothing is due. A 3-item warm-up keeps your weakest ideas fresh.</p>
-            <button className="btn primary block pressable" onClick={startWarmup}>Warm up</button>
+            <h2>All lessons done</h2>
+            <button className="btn primary block pressable" onClick={startWarmup}>Warm up on 3 weak spots</button>
           </>
         )}
         {action.kind === 'done' && (
           <>
             <h2>All caught up</h2>
-            <p className="muted">Add your next session's materials to keep going.</p>
             <button className="btn primary block pressable" onClick={() => go('import')}>Add materials</button>
           </>
         )}

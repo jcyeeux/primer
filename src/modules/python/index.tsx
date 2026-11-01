@@ -31,7 +31,6 @@ async function gradeCode(code: string, tests: CodeTests, solution: string): Prom
     return {
       correct,
       fallback: true,
-      feedback: correct ? undefined : "Code can't run right now, so your answer was compared with the model answer. Small differences can count as wrong.",
     };
   }
   if (result.error) {
@@ -65,7 +64,7 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
   async function onRun() {
     setRun({ running: true });
     const r = await python.run(code);
-    if (!r) return setRun({ running: false, error: { plain: "Code can't run on this device right now.", raw: 'Python failed to load' } });
+    if (!r) return setRun({ running: false, error: { plain: "Python didn't load.", raw: 'Python failed to load' } });
     setRun({
       running: false,
       output: r.stdout,
@@ -94,7 +93,7 @@ function CodeRenderer({ screen, response, onChange, locked }: RendererProps<Code
 
 export function RunnerBadge({ status }: { status: string }) {
   if (status === 'ready') return <span className="runner-badge" data-status="ready">Python ready</span>;
-  if (status === 'unavailable') return <span className="runner-badge" data-status="off">Code can't run right now</span>;
+  if (status === 'unavailable') return <span className="runner-badge" data-status="off">Python unavailable</span>;
   return <span className="runner-badge" data-status="loading">Loading Python…</span>;
 }
 
@@ -279,7 +278,7 @@ export const pythonModule: ExerciseModule = {
   id: 'python',
   name: 'Python',
   version: 1,
-  description: 'Real, runnable Python, graded by running it against hidden tests.',
+  description: 'Runnable code exercises',
   types: { 'tap-fill': tapFill, reorder, predict, 'fix-bug': fixBug, write } as Record<string, ExerciseType>,
   guidance: `Order exercises from recognition to production within a lesson: tap-fill, reorder, predict, then fix-bug and write.
 Grade code with hidden tests (expected stdout and/or assert expressions), never by matching text.

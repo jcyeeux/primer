@@ -260,7 +260,7 @@ function FlashcardRenderer({ screen, response, onChange, locked }: RendererProps
       <button type="button" className="flashcard" data-flipped={flipped} onClick={() => setFlipped(true)} aria-label={flipped ? 'Answer shown' : 'Show the answer'}>
         <span className="flashcard-face front">
           <span className="flashcard-text">{inline(screen.data.front)}</span>
-          <span className="flashcard-tip">Think of the answer, then tap</span>
+          <span className="flashcard-tip">Tap to reveal</span>
         </span>
         <span className="flashcard-face back">
           <span className="flashcard-text">{inline(screen.data.back)}</span>
@@ -282,7 +282,7 @@ const flashcard: ExerciseType<FlashcardData, 'knew' | 'not'> = {
   selfGraded: true,
   Renderer: FlashcardRenderer,
   isReady: (r) => r !== undefined,
-  grade: (_, r) => ({ correct: r === 'knew', feedback: r === 'knew' ? undefined : "No problem. It'll come back later in this lesson." }),
+  grade: (_, r) => ({ correct: r === 'knew', feedback: undefined }),
   answer: (s) => s.data.back,
   validate: (d: any) => (typeof d?.front === 'string' && typeof d?.back === 'string' ? [] : ['needs a front and a back.']),
 };
@@ -291,7 +291,7 @@ export const corePack: ExerciseModule = {
   id: 'core',
   name: 'Core pack',
   version: 1,
-  description: 'Exercise types that work for any subject.',
+  description: 'Quizzes for any subject',
   types: { choice, scenario: { ...choice, label: 'Scenario' }, match, order, fill, flashcard },
   guidance: `Use "scenario" for applying a concept to a realistic situation and "choice" for checking understanding.
 Every option needs a "why" that explains why it is right or wrong in one sentence.
