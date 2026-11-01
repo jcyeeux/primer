@@ -282,7 +282,25 @@ function FeedbackSheet({
           </div>
           {r.feedback && <p className="feedback-why">{inline(r.feedback)}</p>}
           {r.error && <OutputPanel error={r.error} output={r.output} />}
-          {!r.error && r.output !== undefined && !r.correct && <OutputPanel output={r.output} />}
+          {!r.error && r.output !== undefined && !r.correct && !r.expected && <OutputPanel output={r.output} />}
+          {!r.error && !r.correct && r.expected !== undefined && (
+            <div className="compare">
+              <div>
+                <span className="output-label">Your output</span>
+                <pre>{r.output || ' '}</pre>
+              </div>
+              <div>
+                <span className="output-label">Expected</span>
+                <pre>{r.expected}</pre>
+              </div>
+            </div>
+          )}
+          {r.correct && r.alternative && (
+            <div className="answer">
+              <span className="eyebrow">Another way</span>
+              <pre>{r.alternative}</pre>
+            </div>
+          )}
           {r.fallback && <p className="feedback-note">Python didn't load, so this was checked against the model answer.</p>}
           {revealed && answer && (
             <div className="answer">

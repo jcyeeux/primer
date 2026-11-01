@@ -70,8 +70,11 @@ for (const file of files) {
           case 'fix-bug': {
             const good = run(d.solution, d.tests);
             if (good.tests.failures.length) fail(where, `solution fails its tests: ${good.tests.failures.join('; ')}${good.error ? ` (${good.error.type})` : ''}`);
-            if (s.exerciseType === 'fix-bug' && !run(d.starter, d.tests).tests.failures.length) fail(where, 'buggy starter already passes the tests');
-            if (d.starter != null && d.starter.trim() && s.exerciseType === 'write' && !run(d.starter, d.tests).tests.failures.length) fail(where, 'starter already passes the tests');
+            if (d.tests.stdout == null) fail(where, 'needs tests.stdout: output is how answers are judged');
+            if (s.exerciseType === 'fix-bug' || (d.starter ?? '').trim()) {
+              const st = run(d.starter ?? '', d.tests);
+              if (!st.error && st.tests.stdoutOk !== false) fail(where, 'starter already prints the expected output');
+            }
             break;
           }
           case 'tap-fill': {

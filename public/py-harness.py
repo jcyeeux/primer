@@ -33,18 +33,26 @@ def _primer_run(code, tests_json):
     result = {"stdout": stdout, "error": err}
     if tests_json:
         tests = json.loads(tests_json)
-        failures = []
+        # The output is the source of truth: when an expected output exists, matching it
+        # is what counts. Asserts are reported separately so graders can treat them as
+        # secondary. "failures" combines both, for strict checks of model answers.
+        failures, assert_failures, stdout_ok = [], [], None
+        expected = tests.get("stdout")
         if err is None:
-            expected = tests.get("stdout")
-            if expected is not None and _primer_norm(stdout) != _primer_norm(expected):
-                failures.append("The printed output doesn't match what's expected.")
+            if expected is not None:
+                stdout_ok = _primer_norm(stdout) == _primer_norm(expected)
+                if not stdout_ok:
+                    failures.append("The printed output doesn't match what's expected.")
             for check in tests.get("asserts", []) or []:
                 try:
-                    if not eval(check["code"], ns):
-                        failures.append(check["message"])
+                    ok = bool(eval(check["code"], ns))
                 except Exception:
-                    failures.append(check["message"])
+                    ok = False
+                if not ok:
+                    assert_failures.append(check["message"])
+            failures += assert_failures
         else:
+            stdout_ok = False if expected is not None else None
             failures.append("Your code stopped with an error before the checks could run.")
-        result["tests"] = {"failures": failures, "expectedStdout": tests.get("stdout")}
+        result["tests"] = {"failures": failures, "expectedStdout": expected, "stdoutOk": stdout_ok, "assertFailures": assert_failures}
     return json.dumps(result)

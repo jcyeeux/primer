@@ -37,9 +37,22 @@ def test_python_verifier_catches_wrong_key_and_bad_imports():
     assert py.check_runnable("import numpy\nx = input()")
 
 
-def test_fix_bug_starter_must_fail():
+def test_fix_bug_starter_must_get_the_output_wrong():
     s = {"exerciseType": "fix-bug", "data": {"starter": 'print("ok")', "solution": 'print("ok")', "tests": {"stdout": "ok"}}}
-    assert any("already passes" in p for p in py.verify(s))
+    assert any("already prints" in p for p in py.verify(s))
+    # Failing only an extra check isn't enough: the output is what learners are judged on.
+    s["data"]["starter"] = 'x = "1"\nprint("ok")'
+    s["data"]["tests"]["asserts"] = [{"code": "isinstance(x, int)", "message": "x should be a number"}]
+    assert any("already prints" in p for p in py.verify(s))
+
+
+def test_code_exercises_need_an_expected_output():
+    assert any("stdout" in p for p in py.validate("write", {"solution": "x = 1", "tests": {"asserts": [{"code": "x == 1", "message": "m"}]}}))
+
+
+def test_runner_reports_output_and_asserts_separately():
+    r = runner.run('price = "19.5"\nprint(19.5 * 2)', {"stdout": "39.0", "asserts": [{"code": "isinstance(price, float)", "message": "use float()"}]})
+    assert r["tests"]["stdoutOk"] is True and r["tests"]["assertFailures"] == ["use float()"]
 
 
 def test_repair_loop_fixes_a_wrong_answer_key():

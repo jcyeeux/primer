@@ -15,10 +15,12 @@ GUIDANCE = """Exercise types and their data_json shapes. Order them from recogni
 - "reorder": {"lines": ["line 1", "line 2", ...]}  (in the correct order; keep indentation inside each line)
 - "predict": {"code": "short program", "options": [{"text": "exact printed output", "why": "..."}], "answer": <index>}
   The right option must be exactly what the code prints. It will be checked by running it.
-- "fix-bug": {"starter": "code with one realistic beginner bug", "solution": "fixed code", "tests": {"stdout": "expected output"?, "asserts": [{"code": "python expression", "message": "plain-language hint shown if it fails"}]?}}
+- "fix-bug": {"starter": "code with one realistic beginner bug", "solution": "fixed code", "tests": {"stdout": "exact expected output", "asserts": [{"code": "python expression", "message": "plain-language hint"}]}}
 - "write": {"starter": "optional scaffold, may be empty", "solution": "model answer", "tests": {...same as fix-bug}}
-Tests check behaviour, never exact text: prefer "stdout" plus asserts on variable values.
-The starter of a fix-bug must fail its tests; every solution must pass them.
+The printed output is the source of truth: a learner whose output matches is correct, whatever approach they took.
+- Every fix-bug and write exercise must have "stdout", and the prompt must say what the program should print.
+- "asserts" are optional. Use them only to check final results the prompt asks for by name (e.g. a variable's final value). Never check how it was done: no checks on types, intermediate variables, or which functions were used.
+- A fix-bug starter must print the wrong output or stop with an error. Every solution must pass all its tests.
 Use only the Python standard library. Never use input(), files, the network, or real LLM/API calls:
 when the materials call an API, show a recorded sample response in a variable and say it's a sample."""
 
@@ -54,8 +56,8 @@ def validate(etype: str, d: dict) -> list[str]:
         if etype == "fix-bug" and not str(d.get("starter", "")).strip():
             p.append("needs starter code containing the bug")
         tests = d.get("tests") or {}
-        if tests.get("stdout") is None and not tests.get("asserts"):
-            p.append("needs hidden tests (stdout and/or asserts)")
+        if tests.get("stdout") is None:
+            p.append('needs tests.stdout: the exact expected output (output is how answers are judged)')
         return p
     return [f'unknown exercise type "{etype}" for the python module']
 
@@ -97,8 +99,10 @@ def verify(screen: dict) -> list[str]:
             p.append(f"the solution fails its own tests: {'; '.join(good['tests']['failures'])}{err}")
         starter = d.get("starter") or ""
         if t == "fix-bug" or starter.strip():
-            if not runner.run(starter, d["tests"])["tests"]["failures"]:
-                p.append("the starter code already passes the tests, so there is nothing to do")
+            r = runner.run(starter, d["tests"])
+            # Learners are judged on output, so the starter must get the output wrong.
+            if not r["error"] and r["tests"]["stdoutOk"] is not False:
+                p.append("the starter code already prints the expected output, so there is nothing to fix")
         return p
     if t == "tap-fill":
         it = iter(d["answer"])

@@ -96,7 +96,8 @@ Exercise data
 - fill: { "text": "with ___ blanks", "answers": [[accepted, ...], ...] }   - flashcard: { "front", "back" }
 - tap-fill: { "code": "with ___ slots", "tokens": [...], "answer": [token per slot] }
 - reorder: { "lines": [in correct order] }     - predict: { "code", "options", "answer" }
-- fix-bug / write: { "starter", "solution", "tests": { "stdout"?, "asserts"?: [{ "code", "message" }] } }
+- fix-bug / write: { "starter", "solution", "tests": { "stdout", "asserts"?: [{ "code", "message" }] } }
+  The printed output is how answers are judged: "stdout" is required. Asserts only check final values, never the method.
 
 Modules
 ${types}`;

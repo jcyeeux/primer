@@ -19,6 +19,10 @@ export interface GradeResult {
   error?: { plain: string; raw: string };
   /** Code couldn't run, so a simpler check was used. */
   fallback?: boolean;
+  /** What the output should have been, shown next to the learner's output. */
+  expected?: string;
+  /** A different, also-valid approach (the model answer), shown for comparison. */
+  alternative?: string;
 }
 
 export interface RendererProps<D = unknown, R = unknown> {

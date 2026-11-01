@@ -2193,3 +2193,24 @@ button:disabled {
 .player-foot[data-has-result='true'] {
   visibility: hidden;
 }
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.compare > div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  min-width: 0;
+}
+.compare pre {
+  margin: 0;
+  font: 0.85rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -42,12 +42,19 @@ async function gradeCode(code: string, tests: CodeTests, solution: string): Prom
       error: { plain: explainError(result.error), raw: `${result.error.type}: ${result.error.message}` },
     };
   }
-  const failures = result.tests?.failures ?? [];
-  return {
-    correct: failures.length === 0,
-    output: result.stdout,
-    feedback: failures[0],
-  };
+  const t = result.tests;
+  // The output is the source of truth. When the exercise defines one, matching it is
+  // correct, whatever route the code took; the model answer is offered for comparison.
+  if (t?.expectedStdout != null) {
+    if (t.stdoutOk) {
+      const different = (t.assertFailures?.length ?? 0) > 0 || normalizeCode(code) !== normalizeCode(solution);
+      return { correct: true, output: result.stdout, alternative: different ? solution : undefined };
+    }
+    return { correct: false, output: result.stdout, expected: t.expectedStdout, feedback: "The output doesn't match yet." };
+  }
+  // No expected output: the checks on final values are all there is.
+  const failures = t?.failures ?? [];
+  return { correct: failures.length === 0, output: result.stdout, feedback: failures[0] };
 }
 
 /* ---------- Shared editor screen for fix-the-bug and type-it-yourself ---------- */
@@ -286,7 +293,7 @@ export const pythonModule: ExerciseModule = {
   types: { 'tap-fill': tapFill, reorder, predict, 'fix-bug': fixBug, write } as Record<string, ExerciseType>,
   Playground: PythonPlayground,
   guidance: `Order exercises from recognition to production within a lesson: tap-fill, reorder, predict, then fix-bug and write.
-Grade code with hidden tests (expected stdout and/or assert expressions), never by matching text.
+The printed output is the source of truth: every code exercise needs an expected stdout, and matching it is correct whatever the approach. Asserts only check final values, never the method.
 Every predict answer key is produced by running the code. Fix-bug starter code must fail its tests; the solution must pass.
 Only use the Python standard library. Never call input(), the network or an LLM API: use a recorded sample response, labelled as such.`,
 };
