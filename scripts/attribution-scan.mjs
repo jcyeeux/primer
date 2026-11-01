@@ -24,7 +24,7 @@ const PATTERNS = [
 ];
 
 // Functional references and lesson data are allowed (see the policy in docs/attribution-policy.md).
-const ALLOW = [/^scripts\/attribution-scan\.mjs$/, /^docs\/attribution-policy\.md$/, /^src\/content\//, /^server\/primer_server\/provider\//, /^server\/requirements(-dev)?\.txt$/, /^server\/\.env\.example$/, /^package-lock\.json$/, /\.(png|jpe?g|gif|webp|ico|wasm|zip)$/];
+const ALLOW = [/^scripts\/attribution-scan\.mjs$/, /^docs\/attribution-policy\.md$/, /^src\/content\//, /^server\/primer_server\/provider\//, /^server\/requirements(-dev)?\.txt$/, /^server\/\.env\.example$/, /^render\.yaml$/, /^package-lock\.json$/, /\.(png|jpe?g|gif|webp|ico|wasm|zip)$/];
 
 const findings = [];
 const check = (where, text) => {

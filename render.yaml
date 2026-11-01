@@ -1,0 +1,23 @@
+# Render Blueprint for the lesson generator. In Render: New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: primer-generator
+    runtime: docker
+    # A paid instance: free ones sleep when idle and can't keep a disk.
+    plan: starter
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    # Keeps jobs and extracted text across restarts, so failed jobs can resume.
+    disk:
+      name: primer-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PRIMER_ACCESS_TOKEN
+        generateValue: true
+      - key: PRIMER_ALLOWED_ORIGINS
+        sync: false
