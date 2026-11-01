@@ -59,7 +59,10 @@ def _pdf(name: str, data: bytes) -> Material:
         raise ExtractError(f"{name}: couldn't read this PDF ({e}).") from e
     m = Material(name, "pdf")
     for i, page in enumerate(reader.pages, start=1):
-        text = (page.extract_text() or "").strip()
+        try:
+            text = (page.extract_text() or "").strip()
+        except Exception:  # one unreadable page shouldn't sink the whole file
+            text = ""
         if len(text) < 20:
             # No text layer: a scanned page or an image-only slide.
             m.skipped.append(f"p.{i}")

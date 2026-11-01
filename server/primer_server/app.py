@@ -8,9 +8,11 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import time
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from . import jobs, pipeline
@@ -18,6 +20,8 @@ from .extract import ExtractError, extract, render
 from .modules import MODULES
 
 ACCESS_TOKEN = os.environ.get("PRIMER_ACCESS_TOKEN", "")
+
+
 def _origin(value: str) -> str:
     """Forgives common slips when pasting an address: quotes, spaces, a trailing slash, capitals, a path."""
     v = value.strip().strip("'\"").strip().rstrip("/").lower()
@@ -33,8 +37,22 @@ logging.basicConfig(level=logging.INFO)
 MAX_UPLOAD = 40 * 1024 * 1024
 
 app = FastAPI(title="Primer generation service")
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
-log.info("Accepting requests from: %s", ", ".join(ORIGINS))
+
+# Middleware order matters: the last one added runs first. CORS must wrap everything,
+# including error replies, or the browser hides the real error behind "couldn't reach".
+
+
+@app.middleware("http")
+async def report_errors(request, call_next):
+    started = time.monotonic()
+    try:
+        response = await call_next(request)
+    except Exception as e:
+        log.exception("%s %s failed", request.method, request.url.path)
+        return JSONResponse({"detail": f"The generator hit an error ({e.__class__.__name__}: {str(e)[:200]}). Its logs have the details."}, status_code=500)
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        log.info("%s %s -> %s in %.1fs", request.method, request.url.path, response.status_code, time.monotonic() - started)
+    return response
 
 
 @app.middleware("http")
@@ -44,6 +62,10 @@ async def explain_blocked_origin(request, call_next):
     if origin and origin.lower().rstrip("/") not in ORIGINS:
         log.warning("Blocked a request from %s. To allow it, set PRIMER_ALLOWED_ORIGINS=%s", origin, origin)
     return await call_next(request)
+
+
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+log.info("Accepting requests from: %s", ", ".join(ORIGINS))
 
 
 def provider_factory() -> pipeline.Provider:
@@ -79,6 +101,7 @@ async def upload(files: list[UploadFile] = File(...)) -> dict:
     materials, errors = [], []
     for f in files:
         data = await f.read()
+        log.info("Received %s (%.1f MB)", f.filename, len(data) / 1e6)
         if len(data) > MAX_UPLOAD:
             errors.append(f"{f.filename}: larger than 40 MB.")
             continue

@@ -56,3 +56,18 @@ def test_allowed_origins_forgive_paste_slips():
     assert _origin(' "https://Primer-JC.vercel.app/" ') == "https://primer-jc.vercel.app"
     assert _origin("primer-jc.vercel.app/#/settings") == "https://primer-jc.vercel.app"
     assert _origin("http://localhost:4173") == "http://localhost:4173"
+
+
+def test_crashes_still_reach_the_app_with_a_reason(monkeypatch, data_dir):
+    from primer_server import app as m
+
+    def boom(name, data):
+        raise MemoryError("out of memory")
+
+    monkeypatch.setattr(m, "extract", boom)
+    monkeypatch.setattr(m, "ORIGINS", ["http://localhost:4173"])
+    c = client(monkeypatch, FakeProvider([]))
+    r = c.post("/api/materials", files=[("files", ("big.pdf", b"x", "application/pdf"))], headers={"Origin": "http://localhost:4173"})
+    assert r.status_code == 500
+    assert "MemoryError" in r.json()["detail"]
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:4173"
