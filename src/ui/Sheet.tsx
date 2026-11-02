@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CloseIcon } from './Icons';
 
 /**
- * Bottom sheet. Slides from the bottom on phones, scales gently in the middle on
- * wide screens. CSS transitions (not keyframes) so a quick open/close retargets smoothly.
+ * Centered dialog, fully hidden until opened. Rendered at the page level so it centers
+ * on the screen even when the lesson column is shifted. CSS transitions (not keyframes)
+ * so a quick open/close retargets smoothly.
  */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -19,7 +21,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     };
   }, [open, onClose]);
 
-  return (
+  return createPortal(
     <div className="sheet-root" data-open={open} aria-hidden={!open} {...({ inert: open ? undefined : '' } as object)}>
       <div className="sheet-backdrop" onClick={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={panel}>
@@ -31,6 +33,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

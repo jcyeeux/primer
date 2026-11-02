@@ -840,11 +840,19 @@ button:disabled {
   box-shadow: var(--shadow-up);
   border-top: 3px solid var(--line);
   transform: translateY(100%);
-  transition: transform 180ms var(--ease-out);
+  /* Hidden, not just moved off-screen: a bounce or a shrinking browser toolbar
+     would otherwise let it peek in. */
+  visibility: hidden;
+  transition:
+    transform 180ms var(--ease-out),
+    visibility 0s linear 180ms;
 }
 .feedback[data-open='true'] {
   transform: translateY(0);
-  transition: transform 280ms var(--ease-drawer);
+  visibility: visible;
+  transition:
+    transform 280ms var(--ease-drawer),
+    visibility 0s;
 }
 .feedback[data-verdict='correct'] {
   background: var(--good-soft);
@@ -1483,46 +1491,57 @@ button:disabled {
 
 /* ---------- Sheet (flag dialog) ---------- */
 
+/* Dialog (flag an exercise): centered, fully hidden until opened.
+   Modals keep transform-origin: center. Opens in 200ms, closes in 150ms. */
 .sheet-root {
   position: fixed;
   inset: 0;
   z-index: 50;
-  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  visibility: hidden;
+  transition: visibility 0s linear 150ms;
 }
 .sheet-root[data-open='true'] {
-  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s;
 }
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(0 0 0 / 0.4);
   opacity: 0;
-  transition: opacity 180ms ease;
+  transition: opacity 150ms ease;
 }
 .sheet-root[data-open='true'] .sheet-backdrop {
   opacity: 1;
-  transition-duration: 260ms;
+  transition-duration: 200ms;
 }
 .sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-width: var(--column);
-  margin: 0 auto;
+  position: relative;
+  width: min(100%, 420px);
+  max-height: calc(100dvh - 2 * var(--gutter));
+  overflow-y: auto;
   display: grid;
   gap: 14px;
-  padding: 18px var(--gutter) calc(18px + env(safe-area-inset-bottom));
-  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  padding: 20px;
+  border-radius: var(--radius-l);
   background: var(--surface);
-  box-shadow: var(--shadow-up);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.2);
   outline: none;
-  transform: translateY(100%);
-  transition: transform 200ms var(--ease-out);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--ease-out);
 }
 .sheet-root[data-open='true'] .sheet {
-  transform: translateY(0);
-  transition: transform 300ms var(--ease-drawer);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms var(--ease-out);
 }
 .sheet-head {
   display: flex;
@@ -1883,17 +1902,11 @@ button:disabled {
   h1 {
     font-size: 1.85rem;
   }
-  .feedback,
-  .sheet {
+  .feedback {
     border-radius: var(--radius-l);
     bottom: 16px;
     left: 16px;
     right: 16px;
-  }
-  .feedback {
-    transform: translateY(calc(100% + 24px));
-  }
-  .sheet {
     transform: translateY(calc(100% + 24px));
   }
 }
@@ -1915,14 +1928,21 @@ button:disabled {
     transition: opacity 150ms ease;
   }
   .feedback,
-  .sheet,
-  .feedback[data-open='true'],
-  .sheet-root[data-open='true'] .sheet {
-    transition: opacity 150ms ease;
+  .feedback[data-open='true'] {
+    transition:
+      opacity 150ms ease,
+      visibility 0s linear 150ms;
   }
-  .feedback:not([data-open='true']),
-  .sheet-root:not([data-open='true']) .sheet {
+  .feedback[data-open='true'] {
+    transition-delay: 0s;
+  }
+  .feedback:not([data-open='true']) {
     opacity: 0;
+  }
+  .sheet,
+  .sheet-root[data-open='true'] .sheet {
+    transform: none;
+    transition: opacity 150ms ease;
   }
   .flashcard {
     transition: none;
@@ -2085,7 +2105,8 @@ button:disabled {
 
 @media (min-width: 1080px) {
   .player-shell {
-    --drawer-w: clamp(400px, calc(100vw - 720px), 600px);
+    /* Half and half: code on the right, the lesson centered in the left half. */
+    --drawer-w: 50vw;
   }
   /* The lesson column is the viewport's height so the feedback sheet stays anchored
      to it while it's shifted. */
@@ -2095,7 +2116,9 @@ button:disabled {
     transition: transform 200ms var(--ease-out);
   }
   .player-shell[data-drawer='open'] .player {
-    transform: translateX(calc(var(--drawer-w) / -2 - 8px));
+    /* Fit the left half; the column re-centers there by sliding a quarter of the screen. */
+    max-width: min(var(--column), calc(50vw - 48px));
+    transform: translateX(-25vw);
     transition: transform 300ms var(--ease-drawer);
   }
   .player .screen {
