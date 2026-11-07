@@ -5,6 +5,7 @@ import { HoldButton } from '../ui/HoldButton';
 import { GeneratorSettings } from './GeneratorSettings';
 import { Backup } from './Backup';
 import { Materials } from './Materials';
+import { Account } from './Account';
 
 const GOALS: (number | null)[] = [null, 20, 50, 100];
 
@@ -29,6 +30,8 @@ export function Settings() {
           ))}
         </div>
       </section>
+
+      <Account />
 
       <Materials />
 

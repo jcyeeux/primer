@@ -64,6 +64,12 @@ public/
 
 The generator in `server/` is a small Python service: extract → outline (you approve it) → draft → verify by running the code → repair → grounding check → save. See `server/README.md` to run and deploy it, then connect it in **Settings → Lesson generator**. It holds the API key; the app never sees it.
 
+## Accounts (optional)
+
+Progress always saves on the device first. With accounts on, it's also kept in your account, and each device merges its progress with the account's copy, so nothing done offline is lost. Sign-in uses a 6-digit email code, which also works inside an app added to the Home Screen.
+
+Setup: a Supabase project with the `progress` table and its per-user rules (`docs/accounts.sql`), the email code turned on in the sign-in emails, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` set in the host's environment variables (see `.env.example`). Without them, the app works as before and the Account card stays hidden.
+
 ## Lesson files
 
 Lessons can also be added as JSON from **Add materials**. The screen shows the proposed outline, runs every code answer to check it, and saves nothing until you approve. It also has a copyable brief that describes the exact file format. See `src/content/sample-course.json` for a full example.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { requestPersistentStorage, useStore } from './core/store';
+import { startSync } from './core/sync';
 import { useRoute, href } from './ui/router';
 import { Home } from './screens/Home';
 import { Path } from './screens/Path';
@@ -30,6 +31,10 @@ export function App() {
   useEffect(() => {
     requestPersistentStorage();
   }, []);
+  // Sync with the account once this device's progress has loaded.
+  useEffect(() => {
+    if (hydrated) startSync();
+  }, [hydrated]);
 
   // Load Python quietly in the background so the first Run is quick (and cached for offline).
   useEffect(() => {

@@ -57,6 +57,11 @@ interface State {
   pendingJob: { id: string; title: string; courseId: string } | null;
   /** Sessions generated into a built-in course (built-in course files stay untouched). */
   courseExtensions: Record<string, { sessions: Session[]; concepts: Concept[]; modules: string[] }>;
+  /**
+   * Deliberate resets, so syncing never brings reset progress back: lesson id, "c:<concept id>",
+   * or "*" for everything, mapped to when it was reset (ISO).
+   */
+  resets: Record<string, string>;
 
   startRun: (id: string, kind: Run['kind'], queue: Ref[], fresh?: boolean) => Run;
   recordAnswer: (runId: string, r: Ref, conceptId: string, correct: boolean, code?: string) => { attempts: number; requeued: boolean };
@@ -118,6 +123,7 @@ export const useStore = create<State>()(
       generator: { url: '', token: '' },
       pendingJob: null,
       courseExtensions: {},
+      resets: {},
 
       startRun(id, kind, queue, fresh) {
         const existing = get().runs[id];
@@ -180,7 +186,8 @@ export const useStore = create<State>()(
         const bonus = run.kind === 'lesson' && !s.completed[runId] ? XP.lessonComplete : 0;
         set({
           runs: { ...s.runs, [runId]: { ...run, index, finishedAt: new Date().toISOString(), xp: run.xp + bonus } },
-          completed: run.kind === 'lesson' ? { ...s.completed, [runId]: s.completed[runId] ?? today } : s.completed,
+          // A timestamp, so progress from two devices can be merged in order.
+          completed: run.kind === 'lesson' ? { ...s.completed, [runId]: s.completed[runId] ?? new Date().toISOString() } : s.completed,
           xp: s.xp + bonus,
           xpByDay: { ...s.xpByDay, [today]: (s.xpByDay[today] ?? 0) + bonus },
           studyDays: s.studyDays.includes(today) ? s.studyDays : [...s.studyDays, today],
@@ -223,7 +230,11 @@ export const useStore = create<State>()(
         if (old) {
           const lessonIds = new Set(old.lessons.map((l) => l.id));
           dropped = new Set((imported?.concepts ?? ext?.concepts ?? []).filter((k) => lessonIds.has(k.firstTaughtIn)).map((k) => k.id));
-          reset = progressWithout(s, lessonIds, dropped);
+          const at = new Date().toISOString();
+          reset = {
+            ...progressWithout(s, lessonIds, dropped),
+            resets: { ...s.resets, ...Object.fromEntries([...lessonIds].map((id) => [id, at])), ...Object.fromEntries([...dropped].map((id) => [`c:${id}`, at])) },
+          };
         }
         const mergeConcepts = (list: Concept[]) => {
           const kept = list.filter((k) => !dropped.has(k.id));
@@ -270,7 +281,7 @@ export const useStore = create<State>()(
       },
       setDailyGoal: (n) => set({ dailyGoal: n }),
       setActiveCourse: (id) => set({ activeCourseId: id }),
-      resetProgress: () => set({ ...empty }),
+      resetProgress: () => set((s) => ({ ...empty, resets: { ...s.resets, '*': new Date().toISOString() } })),
     }),
     {
       name: 'primer-progress',
@@ -290,7 +301,7 @@ export const useStore = create<State>()(
 
 const BACKUP_FORMAT = 'primer-backup';
 const BACKUP_VERSION = 1;
-const PROGRESS_KEYS = ['xp', 'xpByDay', 'studyDays', 'runs', 'completed', 'concepts', 'flags', 'savedCode', 'importedCourses', 'courseExtensions', 'disabledModules', 'dailyGoal', 'activeCourseId'] as const;
+export const PROGRESS_KEYS = ['xp', 'xpByDay', 'studyDays', 'runs', 'completed', 'concepts', 'flags', 'savedCode', 'importedCourses', 'courseExtensions', 'disabledModules', 'dailyGoal', 'activeCourseId', 'resets'] as const;
 
 export interface BackupSummary {
   savedAt: string;
@@ -328,7 +339,8 @@ export function readBackup(text: string): { data: Record<string, unknown>; summa
 }
 
 export function restoreBackup(data: Record<string, unknown>) {
-  useStore.setState({ ...empty, importedCourses: [], courseExtensions: {}, ...data });
+  // Restoring replaces progress everywhere: older synced copies give way to this one.
+  useStore.setState({ ...empty, importedCourses: [], courseExtensions: {}, ...data, resets: { ...((data.resets as Record<string, string>) ?? {}), '*': new Date().toISOString() } });
 }
 
 /** Asks the browser not to clear this app's storage when space runs low. */

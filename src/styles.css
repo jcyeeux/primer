@@ -2335,3 +2335,9 @@ button:disabled {
   color: var(--ink-2);
   word-break: break-all;
 }
+
+.code-input {
+  font: 600 1.3rem var(--mono);
+  letter-spacing: 0.3em;
+  text-align: center;
+}

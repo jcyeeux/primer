@@ -12,6 +12,8 @@ export interface ConceptState {
   lastExerciseId?: string;
   attempts: number;
   misses: number;
+  /** When this concept last changed (ISO), so two devices' copies can be merged. */
+  updatedAt?: string;
 }
 
 /** First-try result for a concept moves it along (or back down) the ladder. */
@@ -26,6 +28,7 @@ export function updateConcept(prev: ConceptState | undefined, correctFirstTry: b
       nextReview: addDays(today, LADDER[step]),
       lastExerciseId: exerciseId,
       attempts: base.attempts + 1,
+      updatedAt: new Date().toISOString(),
     };
   }
   return {
@@ -36,6 +39,7 @@ export function updateConcept(prev: ConceptState | undefined, correctFirstTry: b
     lastExerciseId: exerciseId,
     attempts: base.attempts + 1,
     misses: base.misses + 1,
+    updatedAt: new Date().toISOString(),
   };
 }
 
