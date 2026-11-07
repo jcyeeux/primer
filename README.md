@@ -66,9 +66,9 @@ The generator in `server/` is a small Python service: extract → outline (you a
 
 ## Accounts (optional)
 
-Progress always saves on the device first. With accounts on, it's also kept in your account, and each device merges its progress with the account's copy, so nothing done offline is lost. Sign-in uses a 6-digit email code, which also works inside an app added to the Home Screen.
+Progress always saves on the device first. With accounts on, it's also kept in your account, and each device merges its progress with the account's copy, so nothing done offline is lost. Sign-in uses email and password, which also works inside an app added to the Home Screen.
 
-Setup: a Supabase project with the `progress` table and its per-user rules (`docs/accounts.sql`), the email code turned on in the sign-in emails, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` set in the host's environment variables (see `.env.example`). Without them, the app works as before and the Account card stays hidden.
+Setup: a Supabase project with the `progress` table and its per-user rules (`docs/accounts.sql`), the site URL set to the app's address, new sign-ups switched off once your account exists, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` set in the host's environment variables (see `.env.example`). Without them, the app works as before and the Account card stays hidden.
 
 ## Lesson files
 

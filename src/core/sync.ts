@@ -77,20 +77,30 @@ export async function syncNow() {
   await push(merged);
 }
 
-/** Sends a 6-digit code (and a sign-in link) to the email address. */
 const friendly = (message: string) =>
   /fetch|network|load failed/i.test(message) ? "Couldn't reach the account service. Check your connection and try again." : message;
 
-export async function sendCode(email: string) {
-  if (!accounts) throw new Error('Accounts aren’t set up for this copy of Primer.');
-  const { error } = await accounts.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin } });
-  if (error) throw new Error(/rate limit/i.test(error.message) ? 'Too many codes requested. Wait a few minutes, then try again.' : friendly(error.message));
+function explain(message: string): string {
+  if (/invalid login credentials/i.test(message)) return 'Wrong email or password.';
+  if (/email not confirmed/i.test(message)) return 'Confirm your email first: open the link Supabase sent you, then sign in.';
+  if (/signups? not allowed|signup is disabled/i.test(message)) return 'New accounts are switched off for this Primer.';
+  if (/already registered/i.test(message)) return 'There’s already an account with this email. Sign in instead.';
+  if (/rate limit/i.test(message)) return 'Too many attempts. Wait a few minutes, then try again.';
+  return friendly(message);
 }
 
-export async function verifyCode(email: string, token: string) {
-  if (!accounts) return;
-  const { error } = await accounts.auth.verifyOtp({ email, token, type: 'email' });
-  if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code is wrong or expired. Request a new one.' : friendly(error.message));
+export async function signIn(email: string, password: string) {
+  if (!accounts) throw new Error('Accounts aren’t set up for this copy of Primer.');
+  const { error } = await accounts.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(explain(error.message));
+}
+
+/** Creates the account. Returns true when the email still needs confirming. */
+export async function createAccount(email: string, password: string): Promise<boolean> {
+  if (!accounts) throw new Error('Accounts aren’t set up for this copy of Primer.');
+  const { data, error } = await accounts.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
+  if (error) throw new Error(explain(error.message));
+  return !data.session;
 }
 
 export async function signOut() {
