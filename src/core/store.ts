@@ -206,7 +206,8 @@ export const useStore = create<State>()(
           for (const session of c.sessions) get().addSession(c.id, session, c.concepts, c.modules);
           return;
         }
-        set((s) => ({ importedCourses: [...s.importedCourses, { ...c, imported: true }], activeCourseId: c.id }));
+        const addedAt = new Date().toISOString();
+        set((s) => ({ importedCourses: [...s.importedCourses, { ...c, imported: true, sessions: c.sessions.map((x) => ({ ...x, addedAt })) }], activeCourseId: c.id }));
       },
       addSession(courseId, session, concepts, modules) {
         // A built-in course's own sessions are fixed; only extensions can be added or updated.
@@ -229,7 +230,8 @@ export const useStore = create<State>()(
           const known = new Set(kept.map((k) => k.id));
           return [...kept, ...concepts.filter((k) => !known.has(k.id))];
         };
-        const mergeSessions = (list: Session[]) => (old ? list.map((x) => (x.id === session.id ? session : x)) : [...list, session]);
+        const added = { ...session, addedAt: new Date().toISOString() };
+        const mergeSessions = (list: Session[]) => (old ? list.map((x) => (x.id === session.id ? added : x)) : [...list, added]);
         if (!imported) {
           set({
             ...reset,

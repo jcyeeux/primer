@@ -23,6 +23,8 @@ export interface Session {
   title: string;
   summary: string;
   sourceFiles: string[];
+  /** When the learner added this session (ISO date). Absent for built-in sessions. */
+  addedAt?: string;
   version: number;
   lessons: Lesson[];
 }

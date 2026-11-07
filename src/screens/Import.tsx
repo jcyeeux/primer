@@ -42,6 +42,10 @@ export function Import() {
       setNote("This file isn't valid JSON.");
       return;
     }
+    // Remember which file each session came from, so Settings can list it.
+    result.course?.sessions.forEach((x) => {
+      if (!x.sourceFiles?.length || x.sourceFiles[0] === file.name.replace(/\.json$/, '')) x.sourceFiles = [file.name];
+    });
     setCheck(result);
     setCodeCheck(null);
     if (!result.course || result.problems.length || !result.modulesUsed.includes('python')) return;
