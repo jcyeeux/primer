@@ -1,5 +1,5 @@
 import { useStore } from '../core/store';
-import { lessonBlurb, lessonQueue, useActiveCourse } from '../core/content';
+import { lessonBlurb, lessonQueue, oneSentence, useActiveCourse } from '../core/content';
 import { go, href } from '../ui/router';
 import { CheckIcon } from '../ui/Icons';
 
@@ -17,7 +17,7 @@ export function Path() {
     <div className="page">
       <header className="page-head">
         <h1>{course.title}</h1>
-        <p className="muted">{course.description}</p>
+        {oneSentence(course.description) && <p className="muted">{oneSentence(course.description)}</p>}
       </header>
       {course.sessions.map((session) => {
         const doneCount = session.lessons.filter((l) => completed[l.id]).length;
@@ -26,7 +26,7 @@ export function Path() {
             <div className="session-head">
               <div>
                 <h2>{session.title}</h2>
-                <p className="muted small">{session.summary}</p>
+                {oneSentence(session.summary) && <p className="muted small">{oneSentence(session.summary)}</p>}
               </div>
               <span className="chip">{doneCount}/{session.lessons.length}</span>
             </div>

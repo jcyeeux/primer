@@ -2,7 +2,7 @@
  "id": "genai-course",
  "title": "Generative & Agentic AI",
  "subject": "AI and Python",
- "description": "A built-in sample course. Python from zero, then how LLMs and agents work.",
+ "description": "Learn Python from zero, then how language models and agents work.",
  "modules": [
   "core",
   "python"
@@ -127,7 +127,7 @@
   {
    "id": "s1",
    "title": "Session 1 · Python first steps",
-   "summary": "Print, variables, lists and loops, ending in a prompt builder.",
+   "summary": "Write your first Python with print, variables, lists and loops.",
    "sourceFiles": [
     "Built-in sample"
    ],
@@ -881,7 +881,7 @@
   {
    "id": "s2",
    "title": "Session 2 · How LLMs and agents work",
-   "summary": "No code: the ideas behind models, prompts and agents.",
+   "summary": "Learn how language models and agents work, without code.",
    "sourceFiles": [
     "Built-in sample"
    ],

@@ -5,7 +5,7 @@ import { checkImport, verifyCode } from '../core/importer';
 import { getModule } from '../core/registry';
 import { python } from '../runner/python';
 import type { Course } from '../core/types';
-import { useCourses } from '../core/content';
+import { oneSentence, useCourses } from '../core/content';
 import { go, href } from '../ui/router';
 import { CheckIcon, CloseIcon } from '../ui/Icons';
 
@@ -118,7 +118,7 @@ function OutlineReview({ upload, initial, onApprove, onCancel }: { upload: Uploa
     <section className="card outline">
       <span className="eyebrow">Step 2 of 3 · Check the outline</span>
       <input className="title-input" value={outline.title} onChange={(e) => setOutline({ ...outline, title: e.target.value })} aria-label="Session title" />
-      <p className="muted small">{outline.summary}</p>
+      {oneSentence(outline.summary) && <p className="muted small">{oneSentence(outline.summary)}</p>}
 
       {outline.conflicts.length > 0 && (
         <div className="callout">
@@ -249,7 +249,7 @@ function JobProgress({ jobId, targetId, onFinished }: { jobId: string; targetId:
     const session = checked.course.sessions[0];
     const raw = job!.session as { modules?: string[] };
     if (target === 'new') {
-      importCourse({ ...checked.course, id: 'gen-' + session.id, title: session.title, subject: session.title, description: session.summary });
+      importCourse({ ...checked.course, id: 'gen-' + session.id, title: session.title, subject: session.title, description: oneSentence(session.summary) ?? '' });
     } else {
       // Match the course's numbering: "Session 3 · Title".
       const count = courses.find((c) => c.id === target)?.sessions.length ?? 0;

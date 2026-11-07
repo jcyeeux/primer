@@ -48,6 +48,7 @@ Don't re-teach those. Build on them, and when one comes up again, use its exact 
 {continuing}
 - 3 to 6 lessons, each finishable in under 15 minutes, in a sensible teaching order.
 - Then one final lesson with kind "project": a mini project that combines the session's lessons into one small, real result.
+- The session "summary" is one short, plain sentence (e.g. "Learn to clean and summarise data with Python.").
 - summary: leave it empty for every lesson except the project. For the project, write one short sentence starting with a verb, e.g. "Create a program to analyse sales data using Python."
 - Each lesson has 1 to 4 concepts, each with a one-sentence plain-language definition.
 - source_refs: the refs each lesson draws from.

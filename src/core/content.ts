@@ -65,11 +65,16 @@ export function lessonQueue(lesson: Lesson, disabled: string[]): Ref[] {
   return visibleScreens(lesson, disabled).map((s) => ref(lesson.id, s.id));
 }
 
-/** Only project lessons carry a description, and only its first sentence. */
-export function lessonBlurb(lesson: Lesson): string | null {
-  if (lesson.kind !== 'project' || !lesson.summary) return null;
-  const first = lesson.summary.trim().split(/(?<=[.!?])\s/)[0];
+/** Descriptions are one simple sentence: the first sentence of whatever was written. */
+export function oneSentence(text?: string | null): string | null {
+  const first = (text ?? '').trim().split(/(?<=[.!?])\s/)[0];
+  if (!first) return null;
   return /[.!?]$/.test(first) ? first : `${first}.`;
+}
+
+/** Only project lessons carry a description. */
+export function lessonBlurb(lesson: Lesson): string | null {
+  return lesson.kind === 'project' ? oneSentence(lesson.summary) : null;
 }
 
 export function allLessons(course: Course) {
