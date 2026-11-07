@@ -72,6 +72,9 @@ export function Import() {
   }
 
   const course = check?.course;
+  // Sessions this file would replace: the same session imported before. Their progress resets.
+  const existing = course ? courses.find((c) => c.id === course.id) : undefined;
+  const replacing = course && existing ? existing.sessions.filter((x) => course.sessions.some((n) => n.id === x.id)) : [];
 
   return (
     <div className="page">
@@ -149,6 +152,9 @@ export function Import() {
               {codeCheck === 'skipped' ? "Checks passed. Python didn't load, so code answers weren't run." : 'All checks passed.'}
             </p>
           )}
+          {replacing.length > 0 && (
+            <p className="callout">Replaces {replacing.map((x) => x.title).join(', ')} and resets {replacing.length === 1 ? 'its' : 'their'} progress.</p>
+          )}
           <div className="row gap-s">
             <button className="btn ghost pressable" onClick={() => setCheck(null)}>Discard</button>
             <button
@@ -159,7 +165,7 @@ export function Import() {
                 go('path');
               }}
             >
-              Approve and add
+              {replacing.length ? 'Replace' : 'Approve and add'}
             </button>
           </div>
         </section>

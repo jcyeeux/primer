@@ -78,6 +78,18 @@ interface State {
 const builtInCourseIds = new Set([sample.id]);
 const builtInSessionIds = new Set(sample.sessions.map((x) => x.id));
 
+/** Progress with every trace of the given lessons and concepts removed. */
+function progressWithout(s: State, lessonIds: Set<string>, conceptIds: Set<string>): Partial<State> {
+  const inLessons = (r: Ref) => lessonIds.has(splitRef(r).lessonId);
+  return {
+    runs: Object.fromEntries(Object.entries(s.runs).filter(([id, run]) => !lessonIds.has(id) && !run.queue.some(inLessons))),
+    completed: Object.fromEntries(Object.entries(s.completed).filter(([id]) => !lessonIds.has(id))),
+    savedCode: Object.fromEntries(Object.entries(s.savedCode).filter(([r]) => !inLessons(r))),
+    flags: s.flags.filter((f) => !inLessons(f.ref)),
+    concepts: Object.fromEntries(Object.entries(s.concepts).filter(([id]) => !conceptIds.has(id))),
+  };
+}
+
 const idbStorage = {
   getItem: async (name: string) => (await idbGet<string>(name)) ?? null,
   setItem: (name: string, value: string) => idbSet(name, value),
@@ -199,38 +211,49 @@ export const useStore = create<State>()(
       addSession(courseId, session, concepts, modules) {
         // A built-in course's own sessions are fixed; only extensions can be added or updated.
         if (builtInCourseIds.has(courseId) && builtInSessionIds.has(session.id)) return;
-        if (!get().importedCourses.some((c) => c.id === courseId)) {
-          set((s) => {
-            const ext = s.courseExtensions[courseId] ?? { sessions: [], concepts: [], modules: [] };
-            const known = new Set(ext.concepts.map((k) => k.id));
-            return {
-              courseExtensions: {
-                ...s.courseExtensions,
-                [courseId]: {
-                  sessions: ext.sessions.some((x) => x.id === session.id) ? ext.sessions.map((x) => (x.id === session.id ? session : x)) : [...ext.sessions, session],
-                  concepts: [...ext.concepts, ...concepts.filter((k) => !known.has(k.id))],
-                  modules: [...new Set([...ext.modules, ...modules])],
-                },
+        const s = get();
+        const imported = s.importedCourses.find((c) => c.id === courseId);
+        const ext = s.courseExtensions[courseId];
+        // The same session again (e.g. the same lesson file re-imported) replaces the old
+        // one and starts its progress over. Every other session is kept as it is.
+        const old = (imported?.sessions ?? ext?.sessions ?? []).find((x) => x.id === session.id);
+        let reset: Partial<State> = {};
+        let dropped = new Set<string>();
+        if (old) {
+          const lessonIds = new Set(old.lessons.map((l) => l.id));
+          dropped = new Set((imported?.concepts ?? ext?.concepts ?? []).filter((k) => lessonIds.has(k.firstTaughtIn)).map((k) => k.id));
+          reset = progressWithout(s, lessonIds, dropped);
+        }
+        const mergeConcepts = (list: Concept[]) => {
+          const kept = list.filter((k) => !dropped.has(k.id));
+          const known = new Set(kept.map((k) => k.id));
+          return [...kept, ...concepts.filter((k) => !known.has(k.id))];
+        };
+        const mergeSessions = (list: Session[]) => (old ? list.map((x) => (x.id === session.id ? session : x)) : [...list, session]);
+        if (!imported) {
+          set({
+            ...reset,
+            courseExtensions: {
+              ...s.courseExtensions,
+              [courseId]: {
+                sessions: mergeSessions(ext?.sessions ?? []),
+                concepts: mergeConcepts(ext?.concepts ?? []),
+                modules: [...new Set([...(ext?.modules ?? []), ...modules])],
               },
-              activeCourseId: courseId,
-            };
+            },
+            activeCourseId: courseId,
           });
           return;
         }
-        set((s) => ({
-          importedCourses: s.importedCourses.map((c) => {
-            if (c.id !== courseId) return c;
-            const known = new Set(c.concepts.map((k) => k.id));
-            return {
-              ...c,
-              modules: [...new Set([...c.modules, ...modules])],
-              // Concepts are scoped to a course: one taught again keeps its first lesson and its mastery.
-              concepts: [...c.concepts, ...concepts.filter((k) => !known.has(k.id))],
-              sessions: c.sessions.some((x) => x.id === session.id) ? c.sessions.map((x) => (x.id === session.id ? session : x)) : [...c.sessions, session],
-            };
-          }),
+        set({
+          ...reset,
+          importedCourses: s.importedCourses.map((c) =>
+            c.id !== courseId
+              ? c
+              : { ...c, modules: [...new Set([...c.modules, ...modules])], concepts: mergeConcepts(c.concepts), sessions: mergeSessions(c.sessions) },
+          ),
           activeCourseId: courseId,
-        }));
+        });
       },
       setGenerator: (g) => set({ generator: g }),
       setPendingJob: (j) => set({ pendingJob: j }),
