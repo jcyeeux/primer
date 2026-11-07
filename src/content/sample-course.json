@@ -136,7 +136,7 @@
     {
      "id": "s1-l1",
      "title": "Talk to Python",
-     "summary": "Your first program: printing text.",
+     "summary": "",
      "conceptIds": [
       "c-program",
       "c-print",
@@ -292,7 +292,7 @@
     {
      "id": "s1-l2",
      "title": "Remember things with variables",
-     "summary": "Store values, do maths, and mix text with f-strings.",
+     "summary": "",
      "conceptIds": [
       "c-variable",
       "c-number",
@@ -486,7 +486,7 @@
     {
      "id": "s1-l3",
      "title": "Lists: many things in one place",
-     "summary": "Keep values in order, pick one out, and add more.",
+     "summary": "",
      "conceptIds": [
       "c-list",
       "c-index",
@@ -652,7 +652,7 @@
     {
      "id": "s1-l4",
      "title": "Repeat with loops",
-     "summary": "Run the same lines for every item in a list.",
+     "summary": "",
      "conceptIds": [
       "c-for",
       "c-indent"
@@ -798,7 +798,7 @@
      "id": "s1-p",
      "kind": "project",
      "title": "Mini project: a prompt builder",
-     "summary": "Combine variables, f-strings, lists and loops into a real prompt template.",
+     "summary": "Build a prompt template using variables, lists and loops.",
      "conceptIds": [
       "c-template"
      ],
@@ -890,7 +890,7 @@
     {
      "id": "s2-l1",
      "title": "What a language model does",
-     "summary": "LLMs, tokens, context windows and prompts.",
+     "summary": "",
      "conceptIds": [
       "c-llm",
       "c-token",
@@ -1069,7 +1069,7 @@
     {
      "id": "s2-l2",
      "title": "Agents: models that act",
-     "summary": "Tools, the agent loop, and what makes an agent.",
+     "summary": "",
      "conceptIds": [
       "c-agent",
       "c-tool",

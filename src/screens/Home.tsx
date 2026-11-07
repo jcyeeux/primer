@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useStore } from '../core/store';
-import { allLessons, buildReview, buildWarmup, lessonQueue, locateLesson, useActiveCourse, useCourses } from '../core/content';
+import { allLessons, buildReview, buildWarmup, lessonBlurb, lessonQueue, locateLesson, useActiveCourse, useCourses } from '../core/content';
 import { computeStreak, REST_DAYS_PER_WEEK } from '../core/progress';
 import { dayKey } from '../core/dates';
 import { go, href } from '../ui/router';
@@ -9,7 +9,7 @@ import { ArrowIcon, FlameIcon, SparkIcon, CodeIcon, UploadIcon, GearIcon } from 
 type Action =
   | { kind: 'review'; count: number }
   | { kind: 'continue'; lessonId: string; title: string; progress: number }
-  | { kind: 'next'; lessonId: string; title: string; summary: string; warmup: boolean }
+  | { kind: 'next'; lessonId: string; title: string; blurb: string | null; warmup: boolean }
   | { kind: 'warmup' }
   | { kind: 'done' };
 
@@ -34,7 +34,7 @@ export function Home() {
     if (nextIdx >= 0) {
       const { lesson, session } = list[nextIdx];
       const startsSession = session.lessons[0].id === lesson.id && nextIdx > 0;
-      return { kind: 'next', lessonId: lesson.id, title: lesson.title, summary: lesson.summary, warmup: startsSession && Object.keys(s.concepts).length > 0 };
+      return { kind: 'next', lessonId: lesson.id, title: lesson.title, blurb: lessonBlurb(lesson), warmup: startsSession && Object.keys(s.concepts).length > 0 };
     }
     return Object.keys(s.concepts).length ? { kind: 'warmup' } : { kind: 'done' };
   }, [due.length, s.runs, s.completed, s.concepts, course]);
@@ -107,7 +107,7 @@ export function Home() {
         {action.kind === 'next' && (
           <>
             <h2>{action.title}</h2>
-            <p className="muted">{action.summary}</p>
+            {action.blurb && <p className="muted">{action.blurb}</p>}
             <button className="btn primary block pressable" onClick={() => startLesson(action.lessonId)}>Start lesson <ArrowIcon width={18} height={18} /></button>
             {action.warmup && <button className="btn ghost block pressable" onClick={startWarmup}>Warm up first</button>}
           </>

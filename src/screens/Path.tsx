@@ -1,5 +1,5 @@
 import { useStore } from '../core/store';
-import { lessonQueue, useActiveCourse } from '../core/content';
+import { lessonBlurb, lessonQueue, useActiveCourse } from '../core/content';
 import { go, href } from '../ui/router';
 import { CheckIcon } from '../ui/Icons';
 
@@ -47,9 +47,10 @@ export function Path() {
                       <span className="node-dot">{state === 'done' ? <CheckIcon width={18} height={18} strokeWidth={2.4} /> : lesson.kind === 'project' ? '★' : i + 1}</span>
                       <span className="node-body">
                         <strong>{lesson.title}</strong>
-                        <small>
-                          {state === 'active' && run ? `In progress · ${Math.round((run.index / run.queue.length) * 100)}%` : state === 'done' ? 'Done' : lesson.summary}
-                        </small>
+                        {(() => {
+                          const note = state === 'active' && run ? `In progress · ${Math.round((run.index / run.queue.length) * 100)}%` : state === 'done' ? 'Done' : lessonBlurb(lesson);
+                          return note ? <small>{note}</small> : null;
+                        })()}
                       </span>
                     </button>
                   </li>

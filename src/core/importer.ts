@@ -79,6 +79,7 @@ export function generatorBrief(): string {
 Rules
 - Assume zero prior knowledge. Plain language first, then the term. Define every term on first use.
 - 3–6 lessons, then a mini project lesson ("kind": "project").
+- Lesson "summary" stays empty, except the project's: one short sentence starting with a verb ("Create a program to analyse sales data using Python.").
 - Screens alternate: a concept screen (2–4 sentences, one tiny example) is always followed by an exercise. Never two concept screens in a row.
 - Inside a lesson, go from recognition (tap, reorder, predict) to production (write the code).
 - Every exercise has a hint, an explanation, and a "why" for each option. Stick to the materials.
