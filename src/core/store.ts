@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import sample from '../content/sample-course.json';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
 import type { Concept, Course, Session } from './types';
@@ -72,6 +73,10 @@ interface State {
   setActiveCourse: (id: string) => void;
   resetProgress: () => void;
 }
+
+// Ids of the built-in content: its own sessions are fixed, new ones are extensions.
+const builtInCourseIds = new Set([sample.id]);
+const builtInSessionIds = new Set(sample.sessions.map((x) => x.id));
 
 const idbStorage = {
   getItem: async (name: string) => (await idbGet<string>(name)) ?? null,
@@ -181,9 +186,19 @@ export const useStore = create<State>()(
       },
 
       importCourse(c) {
-        set((s) => ({ importedCourses: [...s.importedCourses.filter((x) => x.id !== c.id), { ...c, imported: true }], activeCourseId: c.id }));
+        // Adding never removes: a course that's already there gains the new sessions
+        // (a session with the same id is updated in place), and keeps every other one.
+        const builtIn = builtInCourseIds.has(c.id);
+        const existing = get().importedCourses.find((x) => x.id === c.id);
+        if (builtIn || existing) {
+          for (const session of c.sessions) get().addSession(c.id, session, c.concepts, c.modules);
+          return;
+        }
+        set((s) => ({ importedCourses: [...s.importedCourses, { ...c, imported: true }], activeCourseId: c.id }));
       },
       addSession(courseId, session, concepts, modules) {
+        // A built-in course's own sessions are fixed; only extensions can be added or updated.
+        if (builtInCourseIds.has(courseId) && builtInSessionIds.has(session.id)) return;
         if (!get().importedCourses.some((c) => c.id === courseId)) {
           set((s) => {
             const ext = s.courseExtensions[courseId] ?? { sessions: [], concepts: [], modules: [] };
@@ -192,7 +207,7 @@ export const useStore = create<State>()(
               courseExtensions: {
                 ...s.courseExtensions,
                 [courseId]: {
-                  sessions: [...ext.sessions.filter((x) => x.id !== session.id), session],
+                  sessions: ext.sessions.some((x) => x.id === session.id) ? ext.sessions.map((x) => (x.id === session.id ? session : x)) : [...ext.sessions, session],
                   concepts: [...ext.concepts, ...concepts.filter((k) => !known.has(k.id))],
                   modules: [...new Set([...ext.modules, ...modules])],
                 },
@@ -211,7 +226,7 @@ export const useStore = create<State>()(
               modules: [...new Set([...c.modules, ...modules])],
               // Concepts are scoped to a course: one taught again keeps its first lesson and its mastery.
               concepts: [...c.concepts, ...concepts.filter((k) => !known.has(k.id))],
-              sessions: [...c.sessions.filter((x) => x.id !== session.id), session],
+              sessions: c.sessions.some((x) => x.id === session.id) ? c.sessions.map((x) => (x.id === session.id ? session : x)) : [...c.sessions, session],
             };
           }),
           activeCourseId: courseId,
