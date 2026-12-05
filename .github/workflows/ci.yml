@@ -48,3 +48,26 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Pipeline tests (stand-in model, no API key)
         run: python -m pytest -q tests
+
+  # Continuous deployment: only commits on main that pass every check go live.
+  # Vercel and Render auto-deploys are off (vercel.json, render.yaml); these hooks deploy instead.
+  deploy:
+    needs: [check, generator]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy the app (Vercel)
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Add the VERCEL_DEPLOY_HOOK_URL repository secret to deploy the app."; exit 1; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "App deploy started."
+      - name: Deploy the generator (Render)
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Add the RENDER_DEPLOY_HOOK_URL repository secret to deploy the generator."; exit 1; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Generator deploy started."
